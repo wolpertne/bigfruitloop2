@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BIG**** FRUIT LOOP — MSCHF</title>
+<!-- Day 6 home page. HTML, CSS and JS are all in this file; images load from the assets/ folder next to it. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+/* BIG**** FRUIT LOOP — Day 6 reveal
+   Everything is laid out on the 1512 px Figma frame. 1 design px = var(--k) CSS px,
+   where --k = window width / 1512 (set in the script below), so the page scales like the comp. */
+
+:root {
+  --k: 1;
+  --red: #CF151F;        /* home page red */
+  --load-red: #F02A20;   /* loading screen red */
+  --mono: "Space Mono", "Courier New", monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #000; }
+body {
+  font-family: var(--mono);
+  color: #000;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+body.is-loading { overflow: hidden; }
+img { display: block; user-select: none; -webkit-user-drag: none; }
+
+/* ---------- page frame ---------- */
+.page {
+  position: relative;
+  width: 100%;
+  height: calc((13097 + var(--sh, 0)) * var(--k) * 1px);
+  overflow: clip;
+}
+.bg, .funnel {
+  position: absolute; left: 0; width: 100%;
+  top: calc(var(--y) * var(--k) * 1px);
+  height: calc(var(--h) * var(--k) * 1px);
+}
+.funnel { --y: calc(9331 + var(--sh, 0)); --h: 3766; display: block; }
+
+.abs {
+  position: absolute; margin: 0;
+  left: calc((var(--x) - var(--ox, 0)) * var(--k) * 1px);
+  top: calc(var(--y) * var(--k) * 1px);
+}
+.abs[style*="--w"] { width: calc(var(--w) * var(--k) * 1px); height: auto; }
+.loop { pointer-events: none; will-change: transform; transform-origin: 50% 50%; }
+
+/* white copy boxes */
+.tb {
+  background: transparent;
+  border: 1px solid #fff;
+  color: #fff;
+  font-size: calc(20px * var(--k));
+  line-height: calc(30px * var(--k));
+  padding: calc(20px * var(--k)) calc(24px * var(--k));
+  white-space: pre;
+  letter-spacing: 0;
+}
+.manifesto {
+  color: #fff;
+  font-size: calc(20px * var(--k));
+  line-height: calc(30px * var(--k));
+  white-space: pre;
+}
+
+/* lid box at the very bottom (cropped by the page edge, like the comp) */
+.lid { pointer-events: none; z-index: 1; transform-origin: 50% 0; transform: scale(var(--ls, 1)); }
+
+/* ---------- header ---------- */
+.hdr { position: absolute; inset: 0 0 auto 0; z-index: 40; pointer-events: none; }
+.hdr-logo {
+  position: absolute; display: block; pointer-events: auto; cursor: pointer;
+  left: calc(51px * var(--k)); top: calc(58px * var(--k));
+  width: calc(282px * var(--k));
+}
+.hdr-tag {
+  position: absolute;
+  left: calc(1200px * var(--k)); top: calc(71px * var(--k));
+  width: calc(247px * var(--k));
+}
+
+/* ---------- spinning box ---------- */
+.spin {
+  position: fixed; left: 0; top: 0; z-index: 10;
+  width: calc(516.3px * var(--k));
+  height: calc(749.2px * var(--k));
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* ---------- the line-up ---------- */
+.row-layer { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+.row {
+  position: absolute; left: 0; top: 0;
+  width: calc(1329px * var(--k));
+  height: calc(342px * var(--k));
+  transform-origin: calc(664.5px * var(--k)) calc(171px * var(--k));
+  will-change: transform;
+}
+.slot {
+  /* box size in design px: front 228 × 342, depth 57 (from the 2414 × 3614 × 604 flats) */
+  --u: var(--k);
+  --W: calc(228px * var(--u)); --H: calc(342px * var(--u)); --D: calc(57px * var(--u));
+  --hW: calc(114px * var(--u)); --hD: calc(28.5px * var(--u));
+  position: absolute; top: 0;
+  left: calc(var(--i) * 273.75px * var(--k));
+  width: var(--W); height: var(--H);
+  display: block;
+  pointer-events: auto;
+  cursor: pointer;
+  perspective: calc(1100px * var(--u));
+  perspective-origin: 50% 20%;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+/* soft floor shadow (flat, under the 3D box) */
+.slot .shadow {
+  position: absolute; left: 6%; right: 6%; bottom: calc(-10px * var(--u));
+  height: calc(22px * var(--u));
+  background: radial-gradient(closest-side, rgba(0,0,0,.42), rgba(0,0,0,0));
+  transition: transform .45s cubic-bezier(.3,1.3,.4,1), opacity .45s;
+  pointer-events: none;
+}
+.box3d {
+  position: absolute; inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(-28.5px * var(--u))) rotateX(-5deg) rotateY(16deg);
+  transition: transform .55s cubic-bezier(.3,1.25,.4,1);
+}
+.box3d > *, .flap > * {
+  position: absolute; margin: 0;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.face { top: 0; height: var(--H); background-size: 100% 100%; }
+.face.f  { left: 0; width: var(--W); transform: translateZ(var(--hD)); }
+.face.b  { left: 0; width: var(--W); transform: rotateY(180deg) translateZ(var(--hD)); }
+.face.l  { left: calc(var(--hW) - var(--hD)); width: var(--D); transform: rotateY(-90deg) translateZ(var(--hW)); filter: brightness(.82); }
+.face.r  { left: calc(var(--hW) - var(--hD)); width: var(--D); transform: rotateY(90deg) translateZ(var(--hW)); filter: brightness(.7); }
+/* inside of the box: plain board, darker toward the bottom so the opening reads as deep */
+.inner { top: 0; height: var(--H);
+  background: linear-gradient(#cfc8bd 0%, #8d867c 22%, #3b3732 60%); }
+.inner.f { left: 0; width: var(--W); transform: translateZ(calc(var(--hD) - 1px)) rotateY(180deg); }
+.inner.b { left: 0; width: var(--W); transform: translateZ(calc(1px - var(--hD))); }
+.inner.l { left: calc(var(--hW) - var(--hD)); width: var(--D); transform: rotateY(-90deg) translateZ(calc(var(--hW) - 1px)) rotateY(180deg); }
+.inner.r { left: calc(var(--hW) - var(--hD)); width: var(--D); transform: rotateY(90deg) translateZ(calc(var(--hW) - 1px)) rotateY(180deg); }
+/* top flaps: hinge on the top edge; 90deg = folded shut, negative = swung open */
+.flap {
+  top: calc(-36px * var(--u)); height: calc(36px * var(--u));
+  transform-style: preserve-3d; transform-origin: 50% 100%;
+  transition: transform .42s cubic-bezier(.3,1.35,.45,1);
+  backface-visibility: visible !important; -webkit-backface-visibility: visible !important;
+}
+.flap > * { inset: 0; background-size: 100% 100%; }
+.flap .in { transform: rotateY(180deg); background: #d6cfc4; }
+.flap.ft { left: 0; width: var(--W);
+  transform: translateY(0) translateZ(var(--hD)) rotateX(var(--a, 90deg)); }
+.flap.bt { left: 0; width: var(--W); top: calc(-38px * var(--u)); height: calc(38px * var(--u));
+  transform: translateY(calc(.5px * var(--u))) rotateY(180deg) translateZ(var(--hD)) rotateX(var(--a, 90deg)); }
+.flap.lt { left: calc(var(--hW) - var(--hD)); width: var(--D);
+  transform: translateY(calc(1px * var(--u))) rotateY(-90deg) translateZ(var(--hW)) rotateX(var(--a, 90deg)); }
+.flap.rt { left: calc(var(--hW) - var(--hD)); width: var(--D);
+  transform: translateY(calc(1px * var(--u))) rotateY(90deg) translateZ(var(--hW)) rotateX(var(--a, 90deg)); }
+/* the vacuum-sealed bag waits inside the box, centred in its depth */
+.bag {
+  left: calc(34px * var(--u)); top: calc(30px * var(--u));
+  width: calc(160px * var(--u)); height: auto;
+  transform: translateY(0);
+  opacity: 0;
+  transition: transform .5s cubic-bezier(.3,1.3,.45,1), opacity .2s ease;
+  pointer-events: none;
+  backface-visibility: visible !important; -webkit-backface-visibility: visible !important;
+}
+
+/* ---- open on hover / keyboard focus ---- */
+.slot:hover .box3d, .slot:focus-visible .box3d, .slot.peek .box3d {
+  transform: translateZ(calc(-28.5px * var(--u))) translateY(calc(-8px * var(--u))) rotateX(-24deg) rotateY(18deg);
+}
+.slot:hover .shadow, .slot:focus-visible .shadow, .slot.peek .shadow { transform: scale(.9); opacity: .7; }
+.slot:hover .ft, .slot:focus-visible .ft, .slot.peek .ft { --a: -38deg; transition-delay: 0s; }
+.slot:hover .bt, .slot:focus-visible .bt, .slot.peek .bt { --a: -22deg; transition-delay: .06s; }
+.slot:hover .lt, .slot:focus-visible .lt, .slot.peek .lt { --a: -28deg; transition-delay: .12s; }
+.slot:hover .rt, .slot:focus-visible .rt, .slot.peek .rt { --a: -28deg; transition-delay: .12s; }
+.slot:hover .bag, .slot:focus-visible .bag, .slot.peek .bag {
+  opacity: 1; transform: translateY(calc(-205px * var(--u)));
+  transition: transform .6s cubic-bezier(.3,1.3,.45,1) .16s, opacity .1s ease .14s;
+}
+/* closing: bag drops first, then the flaps */
+.slot .ft { transition-delay: .2s; } .slot .bt { transition-delay: .16s; }
+.slot .lt, .slot .rt { transition-delay: .1s; }
+.row.falling .slot { pointer-events: none; }
+.row.falling .bag { opacity: 0 !important; }
+
+/* ---------- loading screen ----------
+   Timing/layout from Natalie's loading.html: banners 1.39vw (11–30px), 0.85vw from the
+   edges, top scrolls left / bottom scrolls right at 6% of the screen width per second,
+   centre graphic 22.2vw wide and still. Colour + Big**** logo from this page. */
+.loader {
+  position: fixed; inset: 0; z-index: 100;
+  background: var(--load-red);
+  color: #000;
+  transition: opacity .7s ease, visibility 0s linear .7s;
+}
+.loader.done { opacity: 0; visibility: hidden; }
+/* laid out like the Figma loading-screen frames (1512 × 850), scaled to the screen width
+   and centred on the screen; --u = 1 Figma px */
+.loader { --u: calc(100vw / 1512); }
+.marquee {
+  position: absolute; left: 0; right: 0; overflow: hidden; white-space: nowrap;
+  font-size: calc(20 * var(--u)); letter-spacing: .03em; line-height: 1.5;
+}
+.marquee.top { top: calc(10 * var(--u)); }
+.marquee.bottom { bottom: calc(10 * var(--u)); }
+.marquee-track { display: inline-block; will-change: transform; animation: mq-left var(--mq-dur, 30s) linear infinite; }
+.marquee.bottom .marquee-track { animation-name: mq-right; }
+@keyframes mq-left  { from { transform: translateX(0); }    to { transform: translateX(-50%); } }
+@keyframes mq-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.load-logo { position: absolute; left: 50%; height: auto;
+  top: calc(50% + var(--ly, -31) * var(--u)); width: calc(var(--lw2, 384) * var(--u));
+  transform: translate(-50%, -50%); }
+.load-rule { position: absolute; left: 50%; width: calc(253 * var(--u)); height: 1px; transform: translateX(-50%);
+  background: linear-gradient(to right, #000 50%, transparent 0) 0 0 / calc(10 * var(--u)) 1px repeat-x; }
+.load-rule.a { top: calc(50% + 68 * var(--u)); }
+.load-rule.b { top: calc(50% + 110 * var(--u)); }
+.load-drop { position: absolute; left: 50%; top: calc(50% + 89 * var(--u)); transform: translate(-50%, -50%);
+  margin: 0; font-size: calc(20 * var(--u)); letter-spacing: .03em; line-height: 1.5; white-space: nowrap; }
+
+/* ---------- pop-up ---------- */
+.popup {
+  position: fixed; inset: 0; z-index: 60;
+  transition: background .3s ease;
+  display: flex; align-items: center; justify-content: center;
+}
+.popup[hidden] { display: none; }
+.pop-card {
+  /* matches the Figma frame "MORE SURPRISES TO COME" (767 × 496) */
+  position: relative;
+  width: calc(767px * var(--k));
+  height: calc(496px * var(--k));
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+  animation: pop .32s cubic-bezier(.2,1.5,.4,1) both;
+}
+.popup.closing .pop-card { animation: unpop .18s ease-in both; }
+@keyframes pop { from { opacity: 0; transform: scale(.82); } }
+@keyframes unpop { to { opacity: 0; transform: scale(.9); } }
+.pop-stripes {
+  position: absolute; margin: 0;
+  left: calc(140px * var(--k)); top: calc(-10px * var(--k));
+  height: calc(37px * var(--k));
+  font-size: calc(30px * var(--k)); line-height: calc(37px * var(--k));
+  color: #EC000D; white-space: nowrap; letter-spacing: 0;
+}
+.pop-stripes.bottom { left: calc(141px * var(--k)); top: calc(459px * var(--k)); }
+.pop-title {
+  position: absolute; margin: 0;
+  left: calc(125px * var(--k)); top: calc(84px * var(--k));
+  width: calc(499px * var(--k)); height: calc(52px * var(--k));
+  display: flex; align-items: center; justify-content: center;
+  font-size: calc(28px * var(--k)); line-height: 1;
+  color: #F02A20; white-space: nowrap;
+}
+.pop-form { position: absolute; left: calc(144px * var(--k)); top: calc(174px * var(--k)); width: calc(463px * var(--k)); margin: 0; }
+.pop-form input, .pop-form button {
+  display: block; width: calc(462px * var(--k));
+  height: calc(87px * var(--k));
+  border-radius: calc(4px * var(--k));
+  font: inherit;
+  font-size: calc(30px * var(--k));
+  text-align: center;
+  outline: none;
+}
+.pop-form input {
+  background: #000; color: #fff;
+  border: 1px solid #F02A20;
+}
+.pop-form input::placeholder { color: #C2C2C2; opacity: 1; }
+.pop-form input:focus { border-color: #ff5a4d; }
+.pop-form button {
+  margin: calc(38px * var(--k)) 0 0 calc(1px * var(--k));
+  background: #F02A20; color: #000;
+  border: 0; cursor: pointer;
+  transition: filter .15s;
+}
+.pop-form button:hover { filter: brightness(1.1); }
+.pop-agree {
+  display: flex; align-items: flex-start; gap: calc(10px * var(--k));
+  width: calc(462px * var(--k));
+  margin: calc(16px * var(--k)) 0 0 calc(1px * var(--k));
+  font-size: calc(11.5px * var(--k)); line-height: 1.35;
+  letter-spacing: .02em; text-transform: uppercase;
+  color: #9a9a9a; text-align: left; cursor: pointer; user-select: none;
+}
+.pop-agree input {
+  position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none;
+}
+.pop-agree .box {
+  flex: none; width: calc(16px * var(--k)); height: calc(16px * var(--k));
+  margin-top: calc(1px * var(--k));
+  border: 1px solid #F02A20; border-radius: calc(2px * var(--k));
+  background: #000; position: relative;
+}
+.pop-agree .box::after {
+  content: ''; position: absolute; inset: 22%;
+  background: #F02A20; border-radius: 1px;
+  transform: scale(0); transition: transform .12s cubic-bezier(.2,1.6,.4,1);
+}
+.pop-agree input:checked + .box::after { transform: scale(1); }
+.pop-agree input:checked ~ span:last-child { color: #d0d0d0; }
+.pop-agree input:focus-visible + .box { outline: 1px solid #ff5a4d; outline-offset: 2px; }
+.pop-agree.nudge { color: #ff5a4d; animation: nudge .32s ease; }
+@keyframes nudge { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.pop-form button:disabled { cursor: default; }
+
+/* HOME button at the very end (same style as SOLD OUT). Shows once the lid has closed. */
+.home-btn {
+  position: fixed; right: calc(40px * var(--k)); bottom: calc(40px * var(--k)); left: auto; top: auto;
+  display: block; width: calc(317px * var(--k)); height: calc(90px * var(--k));
+  z-index: 70; cursor: pointer;
+  opacity: 0; transform: translateY(calc(14px * var(--k))); pointer-events: none;
+  transition: opacity .45s ease, transform .45s cubic-bezier(.3,1.4,.5,1), filter .15s;
+}
+.home-btn.show { opacity: 1; transform: none; pointer-events: auto; }
+.home-btn:hover { filter: brightness(.9); }
+.home-btn:active { transform: translateY(calc(2px * var(--k))); }
+.home-btn img, .home-btn svg { display: block; width: 100%; height: 100%; }
+.home-btn .home-art { position: absolute; inset: 0; }   /* the Figma HOME export, once it is in */
+.home-btn .home-label {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: "Lilita One", var(--mono); font-size: calc(44px * var(--k)); letter-spacing: .03em;
+  color: #EC000D; padding-bottom: calc(6px * var(--k));
+}
+
+
+/* ---------- phones (portrait): the page shows the middle 800 u of the 1512 frame, so the
+   box is big; copy, header and pieces that sat at the edges are moved into view ---------- */
+.manifesto-m { display: none; }
+.mob .funnel { left: calc(-356px * var(--k)); width: calc(1512px * var(--k)); }
+.mob .bg { left: 0; width: 100%; }
+.mob .hdr-logo { left: calc(40px * var(--k)); top: calc(env(safe-area-inset-top, 0px) + 90px * var(--k)); width: calc(290px * var(--k)); }
+.mob .hdr-tag { left: auto; right: calc(40px * var(--k)); top: calc(env(safe-area-inset-top, 0px) + 104px * var(--k)); width: calc(240px * var(--k)); }
+.mob .sold { top: calc((var(--y) + 245) * var(--k) * 1px); transition: opacity .15s linear; }
+.mob .tb {
+  left: 50%; transform: translateX(-50%);
+  pointer-events: none; z-index: 12;
+  font-size: calc(30px * var(--k) * var(--tbs, 1)); line-height: calc(43px * var(--k) * var(--tbs, 1));
+  padding: calc(26px * var(--k) * var(--tbs, 1)) calc(30px * var(--k) * var(--tbs, 1));
+  border-width: 2px; background: var(--red); box-shadow: 0 0 0 calc(14px * var(--k)) var(--red);
+}
+.mob .manifesto { display: none; }
+.mob .manifesto-m {
+  display: block; left: calc(72px * var(--k)); width: calc(656px * var(--k));
+  color: #fff; font-size: calc(24.5px * var(--k)); line-height: calc(34px * var(--k));
+}
+.mob .manifesto-m p { margin: 0 0 calc(30px * var(--k)); }
+.mob .manifesto-m p:last-child { margin-bottom: 0; }
+.mob .manifesto-m ol { list-style: none; margin: 0 0 calc(30px * var(--k)); padding: 0 0 0 calc(30px * var(--k)); }
+.mob .manifesto-m li { padding-left: 1.6em; text-indent: -1.6em; margin-bottom: calc(12px * var(--k)); }
+.mob .manifesto-m li:last-child { margin-bottom: 0; }
+.mob .stk { left: auto; right: calc(40px * var(--k)); top: calc((9331 + var(--sh, 0) - 95) * var(--k) * 1px); width: calc(170px * var(--k)); z-index: 2; }
+.mob .loader { --u: calc(100vw / 700); }
+.mob .home-btn { right: calc(24px * var(--k)); bottom: calc(24px * var(--k)); }
+
+
+/* the pop-up's design (767 × 496) sits in .pop-inner; on phones the card is trimmed to the design
+   with an even 44 u of black all round, a thin red edge, and the page dims behind it */
+.pop-inner { position: absolute; left: 0; top: 0; width: calc(767px * var(--k)); height: calc(496px * var(--k)); }
+.mob .popup:not([hidden]) { background: rgba(0,0,0,.55); }
+.mob .pop-card { width: calc(566px * var(--k)); height: calc(580px * var(--k)); overflow: hidden;
+  border: 1px solid rgba(240,42,32,.6); box-shadow: 0 calc(18px * var(--k)) calc(60px * var(--k)) rgba(0,0,0,.6); }
+.mob .pop-inner { left: calc(-96px * var(--k)); top: calc(44px * var(--k)); }
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation-duration: calc(var(--mq-dur, 30s) * 3); }
+}
+
+</style>
+</head>
+<body class="is-loading">
+
+<!-- ============ LOADING SCREEN ============ -->
+<div id="loader" class="loader" aria-label="Loading">
+  <div class="marquee top"><div class="marquee-track"></div></div>
+  <img class="load-logo" src="assets/day6/ui/loading-logo.png" style="--lw2:384;--ly:-31" alt="Mschf's BIG**** FRUIT LOOP">
+  <div class="load-rule a"></div>
+  <p class="load-drop">* MSCHF DROP #130.5 *</p>
+  <div class="load-rule b"></div>
+  <div class="marquee bottom"><div class="marquee-track"></div></div>
+</div>
+
+<!-- ============ FIXED HEADER ============ -->
+<header class="hdr" id="hdr">
+  <a class="hdr-logo" id="hdrHome" href="#top" aria-label="Home: back to the top"><img src="assets/day6/ui/logo.png" style="width:100%" alt="Mschf's BIG**** FRUIT LOOP"></a>
+  <img class="hdr-tag" src="assets/day6/ui/tagline.svg" alt="Updated for the modern American consumer!">
+</header>
+
+<!-- ============ PAGE (1512 × 16998 design frame) ============ -->
+<main id="page" class="page">
+  <!-- backgrounds -->
+  <div class="bg" style="--y:0;--h:calc(850 + var(--s0, 0));background:#000"></div>
+  <div class="bg" style="--y:calc(850 + var(--s0, 0));--h:calc(7631 - var(--s0, 0) + var(--s1, 0));background:var(--red)"></div>
+  <div class="bg" style="--y:calc(8481 + var(--s1, 0));--h:calc(850 + var(--s2, 0));background:#000"></div>
+  <div class="bg" style="--y:calc(9331 + var(--sh, 0));--h:3766;background:#000"></div>
+  <svg class="funnel" viewBox="0 9331 1512 3766" preserveAspectRatio="none" aria-hidden="true">
+    <polygon id="funnelPoly" fill="#CF151F" points="0,9331 1512,9331 1512,10509 803.96,19170 735.34,19170 0,10175"/>
+  </svg>
+
+  <!-- floating loops (evergreen assets; parallax + float set in the script) -->
+  <img class="abs loop" src="assets/day6/loops/green_hd.webp" data-d="0.132" data-r="1" style="--x:-253;--y:374;--w:547" alt="">
+  <img class="abs loop" src="assets/day6/loops/purple_hd.webp" data-d="0.220" data-r="1" style="--x:1109;--y:733;--w:570" alt="">
+  <img class="abs loop" src="assets/day6/loops/yellow_hd.webp" data-d="0.264" data-r="1" style="--x:-168;--y:1698.9;--w:616" alt="">
+  <img class="abs loop" src="assets/day6/loops/blue_hd.webp" data-d="0.176" data-r="1" style="--x:1226;--y:2571.1;--w:405" alt="">
+  <img class="abs loop" src="assets/day6/loops/red_hd.webp" data-d="0.220" data-r="1" style="--x:-171;--y:3147.1;--w:414" alt="">
+  <img class="abs loop" src="assets/day6/loops/green_hd.webp" data-d="0.308" data-r="1" style="--x:1022;--y:3521.7;--w:390" alt="">
+  <img class="abs loop" src="assets/day6/loops/blue_hd.webp" data-d="0.198" data-r="1" style="--x:132;--y:4767.9;--w:252" alt="">
+  <img class="abs loop" src="assets/day6/loops/purple_hd.webp" data-d="0.264" data-r="1" style="--x:1069;--y:4962.6;--w:236" alt="">
+  <img class="abs loop" src="assets/day6/loops/green_hd.webp" data-d="0.154" data-r="1" style="--x:218;--y:5681.3;--w:238" alt="">
+  <img class="abs loop" src="assets/day6/loops/blue_hd.webp" data-d="0.110" data-r="1" style="--x:1057;--y:6600.6;--w:104" alt="">
+  <img class="abs loop" src="assets/day6/loops/yellow_hd.webp" data-d="0.220" data-r="1" style="--x:323;--y:6776.8;--w:137" alt="">
+  <img class="abs loop" src="assets/day6/loops/red_hd.webp" data-d="0.132" data-r="1" style="--x:1190;--y:7323.8;--w:104" alt="">
+  <img class="abs loop" src="assets/day6/loops/green_hd.webp" data-d="0.088" data-r="1" style="--x:1112;--y:7684;--w:35" alt="">
+  <img class="abs loop" src="assets/day6/loops/yellow_hd.webp" data-d="0.088" data-r="1" style="--x:1064;--y:8079;--w:34" alt="">
+  <img class="abs loop" src="assets/day6/loops/purple_hd.webp" data-d="0.066" data-r="1" style="--x:534;--y:8319;--w:36" alt="">
+
+  <!-- sold out (slides behind the box as you scroll) -->
+  <img class="abs sold" src="assets/day6/ui/sold-out.svg" style="--x:544;--y:685;--w:422" alt="Sold out">
+
+  <!-- copy beside each box front -->
+  <p class="abs tb" style="--x:1026;--y:1970">AGAINST THE
+RECOMMENDATIONS
+OF LABOR ECONOMISTS,
+ADAM SMITH’S GREAT
+INVISIBLE HAND CHUGS
+ALONG, UNBURDENED,
+RESTRICTION-FREE.</p>
+  <p class="abs tb" style="--x:170;--y:3860">BUT WHILE ADAM SMITH’S
+INVISIBLE HAND GOES
+LAISSEZ-FAIRE, THE
+MODERN AMERICAN’S MUCH
+MORE VISIBLE, TANGIBLE,
+HANDS FIND THEMSELVES
+ALL TOO ENTANGLED IN
+THE CONSEQUENCES
+OF NEOLIBERAL POLICIES.</p>
+  <p class="abs tb" style="--x:1026;--y:5750">BECAUSE IN BETWEEN
+WAGES THAT HAVEN’T
+KEPT UP WITH INFLATION,
+AND GROCERY COSTS
+THAT’VE EXCEEDED
+INFLATION, COMPANIES
+ARE RECORDING RECORD
+PROFITS, AND AMERICANS
+ARE GETTING SQUEEZED
+HARDER THAN THEIR EVER
+MORE EXPENSIVE
+ORANGE JUICES.</p>
+  <p class="abs tb" style="--x:70;--y:7640">SO HEY, WHAT IF WE POKED AT BIG
+CEREAL, BY MAKING, WELL, SMALL
+CEREAL? WHAT IF WE REALLY PUT
+THE “K” IN “K-SHAPED ECONOMY”
+BY GOING AFTER THE BIG K ITSELF?</p>
+
+  <!-- black frame copy -->
+  <p class="abs manifesto" style="--x:154;--y:8704">THAT’S WHY WE’RE TAKING CORPORATE SHRINKFLATION TO ITS ILLOGICAL EXTREME, BECAUSE:
+
+1. IT’S CRAZY THAT WHILE COMPANIES GET MORE, WE GET LESS.
+2. WE’RE TIRED OF MISLEADING PACKAGES, AND SHRINKING PORTIONS
+3. A TINY FRUIT LOOP WOULD BE FUNNY LOL.
+
+SO, WITHIN ITS TINY, 1 CENTIMETER DIAMETER BODY, LET THIS INCREASINGLY MINIATURIZED, FRUIT-
+APPROXIMATION FLAVORED, ARTIFICIALLY-COLORED, LOOP REPRESENT, IMMORTALIZE, EPITOMIZE THE AIR-FILLED
+CHIP BAGS, SHORTENED KETCHUP BOTTLES, WEIRDLY SHAPED TOBLERONES, AND ALL OTHER GROCERY STORE VICTIMS
+OF SHRINKFLATION.
+
+ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
+  <div class="abs manifesto-m" style="--x:0;--y:calc(8481 + var(--s1, 0) + var(--mpad, 0))"><p>THAT’S WHY WE’RE TAKING CORPORATE SHRINKFLATION TO ITS ILLOGICAL EXTREME, BECAUSE:</p>
+<ol><li>1. IT’S CRAZY THAT WHILE COMPANIES GET MORE, WE GET LESS.</li><li>2. WE’RE TIRED OF MISLEADING PACKAGES, AND SHRINKING PORTIONS</li><li>3. A TINY FRUIT LOOP WOULD BE FUNNY LOL.</li></ol>
+<p>SO, WITHIN ITS TINY, 1 CENTIMETER DIAMETER BODY, LET THIS INCREASINGLY MINIATURIZED, FRUIT-APPROXIMATION FLAVORED, ARTIFICIALLY-COLORED, LOOP REPRESENT, IMMORTALIZE, EPITOMIZE THE AIR-FILLED CHIP BAGS, SHORTENED KETCHUP BOTTLES, WEIRDLY SHAPED TOBLERONES, AND ALL OTHER GROCERY STORE VICTIMS OF SHRINKFLATION.</p>
+<p>ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p></div>
+  <img class="abs stk" src="assets/day6/ui/sticker.png" style="--x:1248;--y:9038;--w:210" alt="Froot Loops is a trademark owned by Kellogg's, which is not affiliated with, and as far as we know does not endorse, this artwork.">
+
+  <!-- the waiting open box (lid frames) -->
+  <canvas id="lid" class="abs lid" width="1768" height="1610" style="--x:11.6;--y:calc(12401.5 + var(--sh, 0));--w:1502.8" aria-label="Open BIG**** Fruit Loop box"></canvas>
+</main>
+<div id="pauseSpacer" aria-hidden="true"></div>
+
+<!-- ============ FIXED LAYERS ============ -->
+<!-- spinning box (scroll-driven image sequence, shadow baked per frame) -->
+<canvas id="spin" class="spin" width="1020" height="1480" aria-label="BIG Fruit Loop box spinning from BIG to BIG****"></canvas>
+
+<!-- the line-up: 5 boxes that ride the funnel down into the open box -->
+<div id="rowLayer" class="row-layer">
+  <div id="row" class="row">
+    <a class="slot" href="day1.html" style="--i:0" aria-label="BIG Fruit Loop: open Day 1">
+      <span class="shadow"></span>
+      <span class="box3d">
+        <span class="inner f"></span><span class="inner b"></span><span class="inner l"></span><span class="inner r"></span>
+        <img class="bag" src="assets/day6/bags/bag0.png" alt="">
+        <span class="face b" style="background-image:url(assets/day6/box3d/b0/back.webp)"></span>
+        <span class="face l" style="background-image:url(assets/day6/box3d/b0/side.webp)"></span>
+        <span class="face r" style="background-image:url(assets/day6/box3d/b0/nut.webp)"></span>
+        <span class="face f" style="background-image:url(assets/day6/box3d/b0/front.webp)"></span>
+        <span class="flap lt"><span class="out" style="background-image:url(assets/day6/box3d/shared/stop.webp)"></span><span class="in"></span></span>
+        <span class="flap rt"><span class="out" style="background-image:url(assets/day6/box3d/shared/ntop.webp)"></span><span class="in"></span></span>
+        <span class="flap bt"><span class="out" style="background-image:url(assets/day6/box3d/shared/btop.webp)"></span><span class="in"></span></span>
+        <span class="flap ft"><span class="out" style="background-image:url(assets/day6/box3d/b0/ftop.webp)"></span><span class="in"></span></span>
+      </span>
+    </a>
+    <a class="slot" href="day2.html" style="--i:1" aria-label="BIG* Fruit Loop: open Day 2">
+      <span class="shadow"></span>
+      <span class="box3d">
+        <span class="inner f"></span><span class="inner b"></span><span class="inner l"></span><span class="inner r"></span>
+        <img class="bag" src="assets/day6/bags/bag1.png" alt="">
+        <span class="face b" style="background-image:url(assets/day6/box3d/b1/back.webp)"></span>
+        <span class="face l" style="background-image:url(assets/day6/box3d/b1/side.webp)"></span>
+        <span class="face r" style="background-image:url(assets/day6/box3d/b1/nut.webp)"></span>
+        <span class="face f" style="background-image:url(assets/day6/box3d/b1/front.webp)"></span>
+        <span class="flap lt"><span class="out" style="background-image:url(assets/day6/box3d/shared/stop.webp)"></span><span class="in"></span></span>
+        <span class="flap rt"><span class="out" style="background-image:url(assets/day6/box3d/shared/ntop.webp)"></span><span class="in"></span></span>
+        <span class="flap bt"><span class="out" style="background-image:url(assets/day6/box3d/shared/btop.webp)"></span><span class="in"></span></span>
+        <span class="flap ft"><span class="out" style="background-image:url(assets/day6/box3d/b1/ftop.webp)"></span><span class="in"></span></span>
+      </span>
+    </a>
+    <a class="slot" href="day3.html" style="--i:2" aria-label="BIG** Fruit Loop: open Day 3">
+      <span class="shadow"></span>
+      <span class="box3d">
+        <span class="inner f"></span><span class="inner b"></span><span class="inner l"></span><span class="inner r"></span>
+        <img class="bag" src="assets/day6/bags/bag2.png" alt="">
+        <span class="face b" style="background-image:url(assets/day6/box3d/b2/back.webp)"></span>
+        <span class="face l" style="background-image:url(assets/day6/box3d/b2/side.webp)"></span>
+        <span class="face r" style="background-image:url(assets/day6/box3d/b2/nut.webp)"></span>
+        <span class="face f" style="background-image:url(assets/day6/box3d/b2/front.webp)"></span>
+        <span class="flap lt"><span class="out" style="background-image:url(assets/day6/box3d/shared/stop.webp)"></span><span class="in"></span></span>
+        <span class="flap rt"><span class="out" style="background-image:url(assets/day6/box3d/shared/ntop.webp)"></span><span class="in"></span></span>
+        <span class="flap bt"><span class="out" style="background-image:url(assets/day6/box3d/shared/btop.webp)"></span><span class="in"></span></span>
+        <span class="flap ft"><span class="out" style="background-image:url(assets/day6/box3d/b2/ftop.webp)"></span><span class="in"></span></span>
+      </span>
+    </a>
+    <a class="slot" href="day4.html" style="--i:3" aria-label="BIG*** Fruit Loop: open Day 4">
+      <span class="shadow"></span>
+      <span class="box3d">
+        <span class="inner f"></span><span class="inner b"></span><span class="inner l"></span><span class="inner r"></span>
+        <img class="bag" src="assets/day6/bags/bag3.png" alt="">
+        <span class="face b" style="background-image:url(assets/day6/box3d/b3/back.webp)"></span>
+        <span class="face l" style="background-image:url(assets/day6/box3d/b3/side.webp)"></span>
+        <span class="face r" style="background-image:url(assets/day6/box3d/b3/nut.webp)"></span>
+        <span class="face f" style="background-image:url(assets/day6/box3d/b3/front.webp)"></span>
+        <span class="flap lt"><span class="out" style="background-image:url(assets/day6/box3d/shared/stop.webp)"></span><span class="in"></span></span>
+        <span class="flap rt"><span class="out" style="background-image:url(assets/day6/box3d/shared/ntop.webp)"></span><span class="in"></span></span>
+        <span class="flap bt"><span class="out" style="background-image:url(assets/day6/box3d/shared/btop.webp)"></span><span class="in"></span></span>
+        <span class="flap ft"><span class="out" style="background-image:url(assets/day6/box3d/b3/ftop.webp)"></span><span class="in"></span></span>
+      </span>
+    </a>
+    <a class="slot" href="day5.html" style="--i:4" aria-label="BIG**** Fruit Loop: open Day 5">
+      <span class="shadow"></span>
+      <span class="box3d">
+        <span class="inner f"></span><span class="inner b"></span><span class="inner l"></span><span class="inner r"></span>
+        <img class="bag" src="assets/day6/bags/bag4.png" alt="">
+        <span class="face b" style="background-image:url(assets/day6/box3d/b4/back.webp)"></span>
+        <span class="face l" style="background-image:url(assets/day6/box3d/b4/side.webp)"></span>
+        <span class="face r" style="background-image:url(assets/day6/box3d/b4/nut.webp)"></span>
+        <span class="face f" style="background-image:url(assets/day6/box3d/b4/front.webp)"></span>
+        <span class="flap lt"><span class="out" style="background-image:url(assets/day6/box3d/shared/stop.webp)"></span><span class="in"></span></span>
+        <span class="flap rt"><span class="out" style="background-image:url(assets/day6/box3d/shared/ntop.webp)"></span><span class="in"></span></span>
+        <span class="flap bt"><span class="out" style="background-image:url(assets/day6/box3d/shared/btop.webp)"></span><span class="in"></span></span>
+        <span class="flap ft"><span class="out" style="background-image:url(assets/day6/box3d/b4/ftop.webp)"></span><span class="in"></span></span>
+      </span>
+    </a>
+  </div>
+</div>
+
+  <!-- HOME (bottom-right, once the lid has closed): placeholder lettering until the Figma "HOME" export is in -->
+  <a id="homeBtn" class="home-btn" href="#top" aria-label="Home: back to the top">
+    <svg viewBox="0 0 422 120" aria-hidden="true"><rect x="1.5" y="1.5" width="419" height="117" fill="none" stroke="#fff" stroke-width="3"/><rect x="18" y="18" width="386" height="78" fill="#fff"/><g stroke="#ec000d" stroke-width="1" fill="none"><path d="M21.5 23.9h5.6M24.3 21v5.8"/><path d="M390.5 23.9h5.6M393.3 21v5.8"/><path d="M21.5 90.8h5.6M24.3 88v5.8"/><path d="M390.5 90.8h5.6M393.3 88v5.8"/></g></svg>
+    <span class="home-label">HOME</span>
+    <img class="home-art" src="assets/day6/ui/home.svg" alt="" onerror="this.remove()">
+  </a>
+
+<!-- ============ MORE TO COME POP-UP ============ -->
+<div id="popup" class="popup" role="dialog" aria-modal="true" aria-label="More surprises to come" hidden>
+  <div class="pop-card">
+   <div class="pop-inner">
+    <p class="pop-stripes" aria-hidden="true">//////////////////////////</p>
+    <p class="pop-title">* MORE SURPRISES TO COME &lt;3 *</p>
+    <form class="pop-form" id="popForm" autocomplete="off">
+      <input id="popPhone" type="tel" inputmode="tel" placeholder="ENTER PHONE NUMBER" aria-label="Phone number">
+      <button type="submit">SIGN ME UP</button>
+      <label class="pop-agree" id="popAgreeRow">
+        <input id="popAgree" type="checkbox">
+        <span class="box" aria-hidden="true"></span>
+        <span>I agree to get texts from Big* Fruit Loop. Msg &amp; data rates may apply. Reply STOP to opt out.</span>
+      </label>
+    </form>
+    <p class="pop-stripes bottom" aria-hidden="true">//////////////////////////</p>
+   </div>
+  </div>
+</div>
+
+<script>
+/* BIG**** FRUIT LOOP — Day 6 reveal
+   All positions are in design px on the 1512-wide Figma frame ("u"). k = CSS px per u. */
+(() => {
+  'use strict';
+
+  // ---------------------------------------------------------------- config
+  const A = 'assets/day6/';
+  const SPIN_COUNT = 289;            // spin_0000 … spin_0288
+  const LID_COUNT = 48;              // lid_0000 … lid_0047
+  const PAGE_H = 13097;
+  const D = 2172;                    // everything below the spin moved down this much (longer spin)
+
+  // Spinning box. Box front is 386 u wide; the canvas holds the full render crop.
+  const SPIN = {
+    left: 497.46,                    // canvas left (box front centred on x = 755)
+    topOffset: 46.3,                 // canvas top sits this far above the box front's top
+    stickTop: 80,                    // box front's top while it's pinned
+    // box-front top (doc y) where each box faces front, beside its text box
+    keyY: [80, 1970, 3860, 5750, 7640],   // 1890 u of scroll per box
+    keyF: [0, 72, 144, 216, 288],
+  };
+
+  // Funnel (the red area). Straight edges measured from the comp.
+  // FUNNEL_DELAY: how much later (in design px of scroll) the black corners start closing in.
+  // Bigger = later. The bottom point stays put, so the slope just gets a little steeper.
+  const FUNNEL_DELAY = 160;
+  const FL0 = 10181 + FUNNEL_DELAY + 120, FR0 = 10181 + FUNNEL_DELAY + 200, TIP = 12481, FBOT = 13097;
+  const FUNNEL = {
+    L: y => clamp((y - SH - FL0) * 735.34 / (TIP - FL0), 0, 735.34),
+    R: y => clamp(1512 - (y - SH - FR0) * (1512 - 803.96) / (TIP - FR0), 803.96, 1512),
+  };
+  document.getElementById('funnelPoly').setAttribute('points',
+    `0,9331 1512,9331 1512,${FR0} 803.96,${TIP} 803.96,${FBOT} 735.34,${FBOT} 735.34,${TIP} 0,${FL0}`);
+
+  // Line-up of 5 boxes. Row is 1329 × 342 u; its centre starts at (754.5, 7601).
+  // Natural pauses: when the box lands on a front, the page holds still for PAUSE u of
+  // scroll so the box and its text box sit top-aligned while you read.
+  const PAUSE = 70;                       // short frozen stretch; the soft stop does the rest
+  let S0 = 0, S1 = 0, S2 = 0, SH = 0;
+  let MANIFESTO_TOP = 8481, LINEUP_TOP = 9331;
+  // scroll (virtual) where the page catches: each box front, then the black manifesto, then the red line-up
+  const LAND = [1970, 3860, 5750, 7640].map(y => y - 80).concat([MANIFESTO_TOP, LINEUP_TOP]);
+  const PAUSE_TOTAL = PAUSE * LAND.length;
+  function vOf(s) {                       // real scroll → page position (frozen during pauses)
+    let off = 0;
+    for (const L of LAND) {
+      if (s - off <= L) return s - off;
+      if (s - off <= L + PAUSE) return L;
+      off += PAUSE;
+    }
+    return s - off;
+  }
+
+  const ROW = { w: 1329, h: 342, cy: 7601 + D, stickFrom: 7159 + D, stickY: 442, cy0: 7601 + D, stickFrom0: 7159 + D };
+
+  // Open box at the bottom. Front panel's top edge (doc coords) — boxes vanish below it.
+  // opening of the big box (where the falling boxes disappear); on phones the box is scaled down to the
+  // screen width around its top-centre, so the edge is scaled with it
+  let LS = 1; const LID_TOP = 12401.5, LID_CX = 11.6 + 1502.8 / 2;
+  const LID_EDGE = x => SH + LID_TOP + (12481.4 - 0.02684 * ((LID_CX + (x - LID_CX) / LS) - 66) - LID_TOP) * LS;
+
+  // End sequence timing (seconds)
+  // The drop starts as soon as the line-up reaches the end of the funnel (END_ZONE u from the
+  // bottom), the page settles to the bottom, and it plays through: the boxes fall in one after
+  // another (BIG first), then the lid closes, then the pop-up. Scrolling back up rewinds it.
+  const END_ZONE = 140, REWIND_AT = 380;
+  const DROP_GAP = 0.17, DROP_DUR = 0.72;
+  const T_FALL = DROP_GAP * 4 + DROP_DUR;               // last box is in
+  const T_LID_START = T_FALL - 0.1, T_LID_END = T_LID_START + 1.3, T_POP = T_LID_END + 0.35;
+
+  // ---------------------------------------------------------------- dom
+  const $ = s => document.querySelector(s);
+  const root = document.documentElement;
+  root.classList.toggle('mob', innerWidth < 900 && innerHeight > innerWidth);   // phone layout from the first paint
+  const spinCv = $('#spin'), spinCtx = spinCv.getContext('2d');
+  const lidCv = $('#lid'), lidCtx = lidCv.getContext('2d');
+  const rowLayer = $('#rowLayer'), row = $('#row');
+  const slots = [...row.querySelectorAll('.slot')];
+  const popup = $('#popup'), popForm = $('#popForm'), popPhone = $('#popPhone');
+  const loader = $('#loader');
+  const pageEl = $('#page'), hdrEl = $('#hdr'), spacer = $('#pauseSpacer');
+  const funnelEl = document.querySelector('.funnel');
+
+  // marquee text
+  // banners: repeat the phrase past the screen width, doubled so the -50% loop is seamless,
+  // and set the duration so they move 6% of the screen width per second
+  const MQ_UNIT = 'MSCHF DROP ///////// ', MQ_SPEED = 0.06;
+  const mqTracks = document.querySelectorAll('.marquee-track');
+  function buildMarquee() {
+    mqTracks.forEach(t => { t.textContent = MQ_UNIT; });
+    const unitW = mqTracks[0].getBoundingClientRect().width || 200;
+    const reps = Math.ceil((innerWidth * 1.2) / unitW) + 1;
+    const half = MQ_UNIT.repeat(reps);
+    mqTracks.forEach(t => { t.textContent = half + half; });
+    const halfW = mqTracks[0].getBoundingClientRect().width / 2;
+    root.style.setProperty('--mq-dur', (halfW / (innerWidth * MQ_SPEED)).toFixed(2) + 's');
+    const lc = document.querySelector('.loader-center');
+    if (lc) root.style.setProperty('--lw', lc.getBoundingClientRect().width + 'px');
+  }
+  buildMarquee();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(buildMarquee);
+
+  // ---------------------------------------------------------------- helpers
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const pad = n => String(n).padStart(4, '0');
+  function interp(x, xs, ys) {
+    if (x <= xs[0]) return ys[0];
+    for (let i = 1; i < xs.length; i++) {
+      if (x <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]);
+    }
+    return ys[ys.length - 1];
+  }
+  function loadImg(src) {
+    return new Promise(res => {
+      const im = new Image();
+      im.decoding = 'async';
+      im.onload = () => { (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { im.ok = true; res(im); }); };
+      im.onerror = () => res(im);
+      im.src = src;
+    });
+  }
+
+  // ---------------------------------------------------------------- frames
+  const spinFrames = new Array(SPIN_COUNT);
+  const lidFrames = new Array(LID_COUNT);
+
+  function nearestSpin(i) {
+    for (let d = 0; d < SPIN_COUNT; d++) {
+      if (spinFrames[i - d] && spinFrames[i - d].ok) return spinFrames[i - d];
+      if (spinFrames[i + d] && spinFrames[i + d].ok) return spinFrames[i + d];
+    }
+    return null;
+  }
+
+  // load order: every 8th first (needed before the loader lifts), then 4th, 2nd, rest
+  function spinOrder() {
+    const seen = new Set(), out = [];
+    for (const step of [8, 4, 2, 1]) {
+      for (let i = 0; i < SPIN_COUNT; i += step) if (!seen.has(i)) { seen.add(i); out.push(i); }
+    }
+    if (!seen.has(SPIN_COUNT - 1)) out.splice(1, 0, SPIN_COUNT - 1);
+    return out;
+  }
+
+  async function loadSpin(indices, concurrency = 6) {
+    let p = 0;
+    const worker = async () => {
+      while (p < indices.length) {
+        const i = indices[p++];
+        spinFrames[i] = await loadImg(`${A}spin/spin_${pad(i)}.webp`);
+        needsSpinDraw = true;
+      }
+    };
+    await Promise.all(Array.from({ length: concurrency }, worker));
+  }
+
+  // ---------------------------------------------------------------- state
+  let k = 1, vhU = 800, maxScrollPx = 0, smaxU = 0, MOB = false, OX = 0;
+  let spinCur = 0, spinDrawn = -1, needsSpinDraw = true;
+  let lidDrawn = -1;
+  let endT = 0, lastTs = 0;
+  let popShown = false, popDismissed = false;
+  let started = false;
+
+  function measure() {
+    MOB = innerWidth < 900 && innerHeight > innerWidth;      // phone / portrait
+    OX = MOB ? 356 : 0;                                       // phones show the middle 800 u of the 1512 frame
+    k = root.clientWidth / (MOB ? 800 : 1512);
+    root.style.setProperty('--ox', OX);
+    root.classList.toggle('mob', MOB);
+    popup.style.setProperty('--k', MOB ? Math.min(k, innerWidth * 0.9 / 566) : Math.min(k, innerWidth * 0.94 / 767));
+    // phone shifts: top black runs past SOLD OUT; red runs on under the last caption; the manifesto
+    // black grows to fit its text with even padding; everything after moves down to match
+    const MPAD = 120;
+    const mm = document.querySelector('.manifesto-m');
+    S0 = MOB ? 345 : 0;
+    S1 = MOB ? 405 : 0;
+    root.style.setProperty('--k', k);
+    S2 = MOB && mm ? Math.max(0, Math.ceil(mm.offsetHeight / k) + 2 * MPAD - 850) : 0;
+    SH = S1 + S2;
+    LS = MOB ? 800 / 1502.8 : 1;
+    for (const [n, v] of [['s0', S0], ['s1', S1], ['s2', S2], ['sh', SH], ['mpad', MOB ? MPAD : 0], ['ls', LS]]) root.style.setProperty('--' + n, v);
+    MANIFESTO_TOP = 8481 + S1; LINEUP_TOP = 9331 + SH;
+    LAND[4] = MANIFESTO_TOP; LAND[5] = LINEUP_TOP;
+    ROW.cy = ROW.cy0 + SH; ROW.stickFrom = ROW.stickFrom0 + SH;
+    root.style.setProperty('--k', k);
+    spacer.style.height = PAUSE_TOTAL * k + 'px';
+    vhU = innerHeight / k;
+    // phones: shrink the captions so the tallest one always fits between the box and the bottom of the screen
+    if (MOB) {
+      root.style.setProperty('--tbs', 1);
+      const tallest = Math.max(...[...document.querySelectorAll('.tb')].map(el => el.offsetHeight)) / k;
+      const room = vhU - 905 - 36;
+      root.style.setProperty('--tbs', Math.max(0.5, Math.min(1, room / tallest)).toFixed(3));
+    } else root.style.removeProperty('--tbs');
+    maxScrollPx = Math.max(0, document.scrollingElement.scrollHeight - innerHeight);
+    sTarget = clamp(sTarget, 0, maxScrollPx);
+    smaxU = vOf(maxScrollPx / k);         // furthest page position
+    needsSpinDraw = true; lidDrawn = -1;
+  }
+
+  // ---------------------------------------------------------------- spin box
+  function updateSpin(sU, dt) {
+    const boxTop = clamp(sU + SPIN.stickTop, SPIN.keyY[0], SPIN.keyY[4]);
+    const target = spinTarget(boxTop);
+
+    // eased playhead: glides toward the scroll position instead of jumping with each wheel tick
+    const ease = 1 - Math.pow(1 - 0.3, dt * 60);
+    spinCur += (target - spinCur) * ease;
+    if (Math.abs(target - spinCur) < 0.05) spinCur = target;
+
+    const yv = (boxTop - sU - SPIN.topOffset) * k;
+    spinCv.style.transform = `translate3d(${(SPIN.left - OX) * k}px, ${yv + (MOB ? 175 * k : 0)}px, 0)`;
+    spinCv.style.visibility = (yv > innerHeight || yv < -720 * k) ? 'hidden' : 'visible';
+
+    const f = Math.round(spinCur);                    // one clean frame, never a blend
+    if (f !== spinDrawn || needsSpinDraw) drawSpin(f);
+  }
+
+  // Scroll → frame, with a hold at each box front. Inside each 1350 u stretch the first and
+  // last HOLD of the scroll keep the box facing front (while its text box passes), and the
+  // turn in between eases in and out.
+  const HOLD = 0;
+  function spinTarget(boxTop) {
+    const ys = SPIN.keyY, fs = SPIN.keyF;
+    if (boxTop >= ys[ys.length - 1]) return fs[fs.length - 1];
+    let i = 0; while (boxTop > ys[i + 1]) i++;
+    const t = (boxTop - ys[i]) / (ys[i + 1] - ys[i]);
+    const u = clamp((t - HOLD) / (1 - 2 * HOLD));
+    const smooth = u * u * (3 - 2 * u);
+    const s = 0.4 * u + 0.6 * smooth;                 // mostly eased, still turning all the way
+    return fs[i] + (fs[i + 1] - fs[i]) * s;
+  }
+
+  function drawSpin(f) {
+    const a = spinFrames[f] && spinFrames[f].ok ? spinFrames[f] : nearestSpin(f);
+    if (!a) return;
+    spinCtx.clearRect(0, 0, spinCv.width, spinCv.height);
+    spinCtx.drawImage(a, 0, 0, spinCv.width, spinCv.height);
+    spinDrawn = (a === spinFrames[f]) ? f : -1;     // redraw once the exact frame arrives
+    needsSpinDraw = false;
+  }
+
+  // ---------------------------------------------------------------- smooth scrolling
+  // Mouse wheel / trackpad input moves a target; the page glides toward it every frame, so
+  // the spin (tied to scroll) always moves with an ease. Scrollbar, keys and touch stay native.
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let sTarget = 0, sCur = 0;
+  const LERP = 0.14;
+  // Soft stop at each box front. A big scroll (and its trackpad momentum) is caught exactly
+  // where the box front and its text box line up. Only the coasting momentum is swallowed:
+  // momentum only ever gets weaker, so the moment the input gets stronger again (a new swipe),
+  // pauses, or changes direction, you are released straight away. Never more than HOLD_MAX ms.
+  let lastWheelAt = 0, gestureFrom = 0, hold = null;
+  const NEW_GESTURE_MS = 120, END_GAP_MS = 90;
+  function pauseBounds(i) { const s0 = LAND[i] + i * PAUSE; return [s0, s0 + PAUSE]; }   // real u
+  addEventListener('wheel', e => {
+    if (reduceMotion || e.ctrlKey || document.body.classList.contains('is-loading')) return;
+    e.preventDefault();
+    const now = performance.now();
+    const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1) / k;   // in u
+    const gap = now - lastWheelAt;
+    lastWheelAt = now;
+    if (!d) return;
+    const dir = Math.sign(d), mag = Math.abs(d);
+    if (glide) {
+      if (dir > 0) return;
+      glide = null; endLatched = false; sTarget = sCur; lastTarget = sTarget;
+    }
+    if (hold) {
+      // momentum keeps fading; a new swipe jumps back up. The browser bundles wheel events,
+      // so compare against a slowly fading envelope with some tolerance
+      // Stay parked while the old swipe's momentum coasts out. Let go the instant you do
+      // something new: scroll the other way, pause, or swipe again (input jumps back up).
+      const fresh = dir !== hold.dir || gap > END_GAP_MS || mag > hold.env * 1.5 + 4;
+      if (!fresh) { hold.env = Math.max(mag, hold.env * 0.85); return; }
+      hold = null; gestureFrom = sTarget / k;               // you scrolled again: free to go
+    } else if (gap > NEW_GESTURE_MS) {
+      gestureFrom = sTarget / k;
+    }
+    let t = sTarget / k + d;
+    if (dir > 0) {
+      for (let i = 0; i < LAND.length; i++) {
+        const [a, b] = pauseBounds(i);
+        if (gestureFrom < a - 1 && t > b) { t = b; hold = { dir, env: mag }; break; }
+      }
+    } else {
+      for (let i = LAND.length - 1; i >= 0; i--) {
+        const [a, b] = pauseBounds(i);
+        if (gestureFrom > b + 1 && t < a) { t = a; hold = { dir, env: mag }; break; }
+      }
+    }
+    sTarget = clamp(t * k, 0, maxScrollPx);
+  }, { passive: false });
+  addEventListener('scroll', () => {
+    if (Math.abs(scrollY - sCur) > 2) { sTarget = sCur = scrollY; }   // scrollbar / keys / touch
+  }, { passive: true });
+  let glide = null;
+  const GLIDE_MS = 1900;
+  function updateSmooth(dt) {
+    if (glide) {
+      const p = clamp((performance.now() - glide.t0) / GLIDE_MS);
+      const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;   // ease in-out
+      sCur = glide.from + (glide.to - glide.from) * e;
+      scrollTo(0, sCur);
+      if (p >= 1) { glide = null; sTarget = sCur = maxScrollPx; }
+      return;
+    }
+    const lerp = LERP;
+    if (Math.abs(sTarget - sCur) < 0.3) { if (sCur !== sTarget) { sCur = sTarget; scrollTo(0, sCur); } return; }
+    sCur += (sTarget - sCur) * (1 - Math.pow(1 - lerp, dt * 60));
+    scrollTo(0, sCur);
+  }
+
+  // ---------------------------------------------------------------- loops: parallax + float
+  let loops = [];
+  function measureLoops() {
+    loops = [...document.querySelectorAll('.loop')].map((el, i) => {
+      const y = parseFloat(el.style.getPropertyValue('--y')), w = parseFloat(el.style.getPropertyValue('--w'));
+      const h = el.naturalWidth ? w * el.naturalHeight / el.naturalWidth : w;
+      return { el, cy: y + h / 2, h, d: parseFloat(el.dataset.d) || 0.08, spin: el.dataset.r === '1',
+               ph: i * 1.7, sp: 0.5 + (i % 4) * 0.12, amp: Math.min(12, 4 + w / 45),
+               dir: (i * 7919) % 2 ? 1 : -1, rs: 5 + ((i * 37) % 9), r0: (i * 53) % 360 };
+    });
+  }
+  function updateLoops(sU, t) {
+    const vc = sU + vhU / 2;
+    for (const L of loops) {
+      if (Math.abs(L.cy - vc) > vhU + L.h) continue;   // off screen: skip
+      const par = -(L.cy - vc) * L.d;                  // drifts slower than the page
+      const bob = Math.sin(t * L.sp + L.ph) * L.amp;
+      const rot = L.r0 + L.dir * t * L.rs + Math.sin(t * L.sp * 0.9 + L.ph) * 9;   // slow spin + wiggle
+      const sway = Math.cos(t * L.sp * 0.7 + L.ph) * L.amp * 0.6;
+      L.el.style.transform = `translate3d(${sway * k}px, ${(par + bob) * k}px, 0) rotate(${rot}deg)`;
+    }
+  }
+
+  // ---------------------------------------------------------------- line-up + funnel
+  function rowEndY() { return SH + LID_TOP + (TIP - 70 - LID_TOP) * LS - 30 * (1 - LS); }
+
+  function updateRow(sU) {
+    let cyDoc;
+    if (sU < ROW.stickFrom) cyDoc = ROW.cy;
+    else {
+      const p = clamp((sU - ROW.stickFrom) / Math.max(1, smaxU - ROW.stickFrom));
+      const y1 = rowEndY() - smaxU;                     // where the row sits on screen at the bottom
+      cyDoc = sU + ROW.stickY + (y1 - ROW.stickY) * p;
+    }
+    const L = FUNNEL.L(cyDoc), R = FUNNEL.R(cyDoc);
+    const scale = (R - L) / 1512;                       // shrink with the red space
+    const cx = (L + R) / 2;
+    const yv = cyDoc - sU;
+    row.style.transform =
+      `translate3d(${(cx - ROW.w / 2 - OX) * k}px, ${(yv - ROW.h / 2) * k}px, 0) scale(${scale * (MOB ? 0.56 : 1)})`;
+    rowLayer.style.visibility = (yv - 400 > vhU || yv + 400 < 0) ? 'hidden' : 'visible';
+
+    // near the bottom, hide anything that has dropped behind the box's front panel
+    if (cyDoc > SH + TIP - 600) {
+      const yl = (LID_EDGE(0) - sU) * k, yr = (LID_EDGE(1512) - sU) * k;
+      rowLayer.style.clipPath = `polygon(0 0, 100% 0, 100% ${yr}px, 0 ${yl}px)`;
+    } else rowLayer.style.clipPath = '';
+
+    return { cyDoc, scale: scale * (MOB ? 0.56 : 1), cx };
+  }
+
+  // ---------------------------------------------------------------- the drop + lid
+  const fallJitter = slots.map((_, i) => ({
+    delay: i * DROP_GAP,                                  // BIG first, BIG**** last
+    rot: [-16, 11, -7, 13, -10][i],
+  }));
+
+  function applyFall(t, r) {
+    const falling = t > 0.001;
+    row.classList.toggle('falling', falling);
+    // distance (in row-local units) needed to pass fully under the front panel
+    const bottomDoc = r.cyDoc + (ROW.h / 2) * r.scale;
+    const screenDist = (LID_EDGE(r.cx) - bottomDoc) + ROW.h * r.scale + 12;
+    const localDist = screenDist / Math.max(r.scale, 0.01);
+    slots.forEach((s, i) => {
+      if (!falling) { s.style.transform = ''; return; }
+      const j = fallJitter[i];
+      const p = clamp((t - j.delay) / DROP_DUR);
+      // a little hop up, then gravity: y goes slightly negative before accelerating down
+      const hop = Math.sin(Math.min(p / 0.28, 1) * Math.PI) * 0.09 * (p < 0.28 ? 1 : 0);
+      const g = p < 0.28 ? -hop : Math.pow((p - 0.28) / 0.72, 2);
+      const xToCentre = (ROW.w / 2 - (i * 273.75 + 114)) * 0.55 * Math.min(1, p * 1.4);   // drawn to the opening
+      const sc = 1 - 0.18 * Math.max(0, g);                // shrinks a touch as it drops in
+      s.style.transform = `translate(${xToCentre * k}px, ${localDist * g * k}px) rotate(${j.rot * Math.max(0, p)}deg) scale(${sc})`;
+    });
+  }
+
+  function drawLid(i) {
+    if (i === lidDrawn) return;
+    const im = lidFrames[i];
+    if (!im || !im.ok) return;
+    lidCtx.clearRect(0, 0, lidCv.width, lidCv.height);
+    lidCtx.drawImage(im, 0, 0, lidCv.width, lidCv.height);
+    lidDrawn = i;
+  }
+
+  // As soon as you scroll on from the red line-up screen, the page glides the rest of the way by
+  // itself: the red narrows into the funnel, the line-up shrinks with it, and at the bottom the
+  // boxes drop into the big box. Scrolling back up past the line-up rewinds it.
+  let endLatched = false, lastTarget = 0;
+  function updateEnd(dt, r) {
+    const tU = vOf(sTarget / k), goingDown = sTarget > lastTarget + 0.5, goingUp = sTarget < lastTarget - 0.5;
+    lastTarget = sTarget;
+    if (!endLatched && goingDown && tU > LINEUP_TOP + 40 && maxScrollPx > 0) {
+      endLatched = true;
+      glide = { from: sCur, to: maxScrollPx, t0: performance.now() };   // the page scrolls itself to the box
+      sTarget = maxScrollPx; lastTarget = sTarget;
+    }
+    if (endLatched && goingUp && tU < smaxU - 120) endLatched = false;
+    const settled = (maxScrollPx - scrollY) / k < 30;
+    const atBottom = endLatched;
+    if (endLatched && settled) endT = Math.min(T_POP, endT + dt);
+    else if (!endLatched) endT = Math.max(0, endT - dt * 2.2);   // scrolling up rewinds it
+    homeBtn.classList.toggle('show', endT >= T_LID_END);
+
+    applyFall(Math.min(endT, T_FALL), r);
+    // once the boxes have dropped into the big box, the red funnel fades away (comes back on rewind)
+    const fade = clamp((endT - (T_FALL - 0.15)) / 0.4);
+    funnelEl.style.opacity = String(1 - fade);
+    const lp = clamp((endT - T_LID_START) / (T_LID_END - T_LID_START));
+    const eased = lp < 0.5 ? 2 * lp * lp : 1 - Math.pow(-2 * lp + 2, 2) / 2;
+    drawLid(Math.round(eased * (LID_COUNT - 1)));
+
+    if (endT >= T_POP && !popShown && !popDismissed) showPopup();
+    if (!atBottom && endT < T_POP) { if (popShown) hidePopup(); popDismissed = false; }
+  }
+
+  // ---------------------------------------------------------------- pop-up
+  function placePopup() {
+    if (!MOB) { popup.style.alignItems = ''; popup.style.paddingTop = ''; return; }
+    const pk = parseFloat(popup.style.getPropertyValue('--k')) || k;
+    const lidTopPx = (SH + 12401.5 - smaxU) * k;          // top of the big box on screen, at the bottom of the page
+    popup.style.alignItems = 'flex-start';
+    popup.style.paddingTop = Math.max(12, (lidTopPx - 580 * pk) / 2) + 'px';
+  }
+  function showPopup() {
+    placePopup();
+    popShown = true;
+    popup.classList.remove('closing');
+    popup.hidden = false;
+  }
+  function hidePopup(byUser) {
+    if (!popShown) return;
+    popShown = false;
+    if (byUser) popDismissed = true;
+    popup.classList.add('closing');
+    setTimeout(() => { if (!popShown) popup.hidden = true; }, 180);
+  }
+  popup.addEventListener('click', e => { if (!e.target.closest('.pop-card')) hidePopup(true); });
+  // HOME: glide back to the top (the ending rewinds on the way up)
+  const homeBtn = document.getElementById('homeBtn');
+  document.getElementById('hdrHome').addEventListener('click', e => { e.preventDefault(); homeBtn.click(); });
+  homeBtn.addEventListener('click', e => {
+    e.preventDefault();
+    hidePopup(true);
+    hold = null;
+    if (reduceMotion) { scrollTo(0, 0); sTarget = sCur = 0; } else sTarget = 0;
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') hidePopup(true); });
+  // Phone sign-ups go to a Google Sheet via a Google Apps Script web app.
+  // Paste the web app URL (ends in /exec) between the quotes below.
+  const SIGNUP_URL = 'https://script.google.com/macros/s/AKfycbys46chljS1uJdc0nv5BmBzO_c3NF2TUp-o_DPhDNaljDJQ9oP54nTOYwC6THJi5WegDw/exec';
+  popForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const btn = popForm.querySelector('button');
+    const phone = popPhone.value.trim();
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 10 || digits.length > 15) {
+      popPhone.value = ''; popPhone.placeholder = 'TRY THAT AGAIN'; popPhone.focus(); return;
+    }
+    const agree = document.getElementById('popAgree'), agreeRow = document.getElementById('popAgreeRow');
+    if (!agree.checked) {
+      agreeRow.classList.remove('nudge'); void agreeRow.offsetWidth; agreeRow.classList.add('nudge');
+      agree.focus(); return;
+    }
+    if (btn.disabled) return;
+    btn.disabled = true; btn.textContent = '...';
+    const done = () => {
+      popPhone.value = ''; popPhone.placeholder = 'SEE YOU SOON <3';
+      btn.textContent = 'YOU’RE IN';
+    };
+    if (!SIGNUP_URL) { done(); return; }
+    const body = new URLSearchParams({ phone, consent: 'yes', page: location.pathname, ua: navigator.userAgent });
+    // no-cors: Apps Script doesn't send CORS headers; the row still lands in the sheet
+    fetch(SIGNUP_URL, { method: 'POST', mode: 'no-cors', body })
+      .then(done)
+      .catch(() => { btn.disabled = false; btn.textContent = 'SIGN ME UP'; popPhone.placeholder = 'TRY AGAIN'; });
+  });
+  // let the popup be scrolled through (wheel up rewinds the ending)
+  popup.addEventListener('wheel', e => { if (e.deltaY < 0) hidePopup(true); }, { passive: true });
+
+  // ---------------------------------------------------------------- loop
+  // Phones: each white text box rides just under the box and fades in while its box faces front
+  const tbs = [...document.querySelectorAll('.tb')];
+  const soldEl = document.querySelector('.sold');
+  function updateCaptions(sU) {
+    if (soldEl) soldEl.style.opacity = MOB ? String(clamp((930 - sU - 875) / 60)) : '';
+    tbs.forEach((el, i) => {
+      if (!MOB) { if (el.style.opacity) { el.style.opacity = ''; el.style.transform = ''; } return; }
+      const key = SPIN.keyY[i + 1];
+      const dist = Math.abs(sU + SPIN.stickTop - key);
+      el.style.opacity = String(clamp(1 - (dist - 120) / 260));
+      el.style.transform = `translate(-50%, ${(sU + 905 - key) * k}px)`;
+    });
+  }
+  function tick(ts) {
+    const dt = Math.min(0.05, lastTs ? (ts - lastTs) / 1000 : 0.016);
+    lastTs = ts;
+    updateSmooth(dt);
+    const real = scrollY / k;
+    const sU = vOf(real);
+    const shift = (real - sU) * k;                      // hold the page still during pauses
+    pageEl.style.transform = shift ? `translate3d(0, ${shift}px, 0)` : '';
+    hdrEl.style.transform = pageEl.style.transform;
+    updateSpin(sU, dt);
+    updateCaptions(sU);
+    updateLoops(sU, ts / 1000);
+    const r = updateRow(sU);
+    updateEnd(dt, r);
+    requestAnimationFrame(tick);
+  }
+
+  // ---------------------------------------------------------------- boot
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  scrollTo(0, 0);
+  measure();
+  addEventListener('resize', () => { measure(); measureLoops(); buildMarquee(); });
+
+  const order = spinOrder();
+  const firstPass = order.filter(i => i % 4 === 0 || i === SPIN_COUNT - 1);
+  const rest = order.filter(i => !(i % 4 === 0 || i === SPIN_COUNT - 1));
+
+  const critical = Promise.all([
+    loadSpin(firstPass),
+    loadImg(`${A}lid/lid_0000.webp`).then(im => { lidFrames[0] = im; }),
+    ...[...document.images].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })),
+    document.fonts ? document.fonts.ready : 0,
+  ]);
+  const minShow = new Promise(r => setTimeout(r, 1800));
+
+  Promise.all([critical, minShow]).then(() => {
+    measure();
+    measureLoops();
+    spinCur = 0; needsSpinDraw = true;
+    if (!started) { started = true; requestAnimationFrame(tick); }
+    loader.classList.add('done');
+    document.body.classList.remove('is-loading');
+    setTimeout(() => loader.remove(), 900);
+    // background fill-in
+    loadSpin(rest, 4);
+    for (let i = 1; i < LID_COUNT; i++) loadImg(`${A}lid/lid_${pad(i)}.webp`).then(im => { lidFrames[i] = im; });
+  });
+})();
+
+</script>
+</body>
+</html>
