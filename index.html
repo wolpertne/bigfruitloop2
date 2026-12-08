@@ -358,12 +358,13 @@ img { display: block; user-select: none; -webkit-user-drag: none; }
 .mob .bg { left: 0; width: 100%; }
 .mob .hdr-logo { left: calc(40px * var(--k)); top: calc(env(safe-area-inset-top, 0px) + 90px * var(--k)); width: calc(290px * var(--k)); }
 .mob .hdr-tag { left: auto; right: calc(40px * var(--k)); top: calc(env(safe-area-inset-top, 0px) + 104px * var(--k)); width: calc(240px * var(--k)); }
-.mob .sold { top: calc((var(--y) + 245) * var(--k) * 1px); transition: opacity .15s linear; }
+.mob .sold { top: calc((var(--y) + 200) * var(--k) * 1px); transition: opacity .15s linear; }
 .mob .tb {
   left: 50%; transform: translateX(-50%);
   pointer-events: none; z-index: 12;
-  font-size: calc(30px * var(--k) * var(--tbs, 1)); line-height: calc(43px * var(--k) * var(--tbs, 1));
-  padding: calc(26px * var(--k) * var(--tbs, 1)) calc(30px * var(--k) * var(--tbs, 1));
+  white-space: normal; text-wrap: pretty; box-sizing: border-box; width: calc(664px * var(--k));
+  font-size: calc(34px * var(--k) * var(--tbs, 1)); line-height: calc(48px * var(--k) * var(--tbs, 1));
+  padding: calc(24px * var(--k) * var(--tbs, 1)) calc(28px * var(--k) * var(--tbs, 1));
   border-width: 2px; background: var(--red); box-shadow: 0 0 0 calc(14px * var(--k)) var(--red);
 }
 .mob .manifesto { display: none; }
@@ -385,9 +386,17 @@ img { display: block; user-select: none; -webkit-user-drag: none; }
    with an even 44 u of black all round, a thin red edge, and the page dims behind it */
 .pop-inner { position: absolute; left: 0; top: 0; width: calc(767px * var(--k)); height: calc(496px * var(--k)); }
 .mob .popup:not([hidden]) { background: rgba(0,0,0,.55); }
-.mob .pop-card { width: calc(566px * var(--k)); height: calc(580px * var(--k)); overflow: hidden;
+.mob .pop-card { width: calc(566px * var(--k)); height: calc(654px * var(--k)); overflow: hidden;
   border: 1px solid rgba(240,42,32,.6); box-shadow: 0 calc(18px * var(--k)) calc(60px * var(--k)) rgba(0,0,0,.6); }
-.mob .pop-inner { left: calc(-96px * var(--k)); top: calc(44px * var(--k)); }
+.mob .pop-inner { left: calc(-96px * var(--k)); top: calc(68px * var(--k)); }
+.mob .pop-stripes.bottom { top: calc(505px * var(--k)); }
+.pop-x { display: none; }
+.mob .pop-x { display: flex; align-items: center; justify-content: center; position: absolute; z-index: 2;
+  top: calc(4px * var(--k)); right: calc(4px * var(--k)); width: calc(60px * var(--k)); height: calc(60px * var(--k));
+  padding: 0; border: 0; background: none; color: #F02A20; cursor: pointer; }
+.mob .pop-x svg { width: calc(24px * var(--k)); height: calc(24px * var(--k)); }
+.mob .pop-agree { font-size: calc(15px * var(--k)); gap: calc(14px * var(--k)); margin-top: calc(20px * var(--k)); padding: calc(4px * var(--k)) 0; }
+.mob .pop-agree .box { width: calc(26px * var(--k)); height: calc(26px * var(--k)); margin-top: 0; border-width: 2px; }
 
 /* phones: native scroll snapping at each box front, the manifesto and the line-up (smooth, no JS) */
 html.mob { scroll-snap-type: y proximity; }
@@ -624,6 +633,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
 <!-- ============ MORE TO COME POP-UP ============ -->
 <div id="popup" class="popup" role="dialog" aria-modal="true" aria-label="More surprises to come" hidden>
   <div class="pop-card">
+   <button class="pop-x" id="popX" type="button" aria-label="Close"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 3 23 23M23 3 3 23" stroke="currentColor" stroke-width="3" stroke-linecap="square" fill="none"/></svg></button>
    <div class="pop-inner">
     <p class="pop-stripes" aria-hidden="true">//////////////////////////</p>
     <p class="pop-title">* MORE SURPRISES TO COME &lt;3 *</p>
@@ -839,8 +849,8 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
     if (MOB) {
       root.style.setProperty('--tbs', 1);
       const tallest = Math.max(...[...document.querySelectorAll('.tb')].map(el => el.offsetHeight)) / k;
-      const room = vhU - 905 - 36;
-      root.style.setProperty('--tbs', Math.max(0.5, Math.min(1, room / tallest)).toFixed(3));
+      const room = vhU - 875 - 30;
+      root.style.setProperty('--tbs', Math.max(0.7, Math.min(1, room / tallest)).toFixed(3));
     } else root.style.removeProperty('--tbs');
     maxScrollPx = Math.max(0, document.scrollingElement.scrollHeight - innerHeight);
     sTarget = clamp(sTarget, 0, maxScrollPx);
@@ -997,8 +1007,9 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
     let cyDoc;
     if (sU < ROW.stickFrom) cyDoc = ROW.cy;
     else {
-      const p = clamp((sU - ROW.stickFrom) / Math.max(1, smaxU - ROW.stickFrom));
-      const y1 = rowEndY() - smaxU;                     // where the row sits on screen at the bottom
+      const sm = MOB ? endU() : smaxU;                  // phones end with the big box on the screen's bottom edge
+      const p = clamp((sU - ROW.stickFrom) / Math.max(1, sm - ROW.stickFrom));
+      const y1 = rowEndY() - sm;                     // where the row sits on screen at the bottom
       cyDoc = sU + ROW.stickY + (y1 - ROW.stickY) * p;
     }
     const L = FUNNEL.L(cyDoc), R = FUNNEL.R(cyDoc);
@@ -1064,9 +1075,13 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
   function vEndPos() {
     const p = clamp((performance.now() - vEnd.t0) / vEnd.dur);
     const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-    return vEnd.from + (vEnd.to - vEnd.from) * e;
+    const to = vEnd.back ? vEnd.to : endU();   // follows the live screen height
+    return vEnd.from + (to - vEnd.from) * e;
   }
-  const endU = () => maxScrollPx / k;
+  // phones: stop with the big box's bottom edge on the bottom of the screen (measured live, so it
+  // holds whether Safari's toolbar is showing or not)
+  const BOX_BOTTOM = LID_TOP + 1610 / 1768 * 1502.8 * (740 / 1502.8);
+  const endU = () => MOB ? SH + BOX_BOTTOM - (visualViewport ? visualViewport.height : innerHeight) / k : maxScrollPx / k;
   function startEnd() {
     if (vEnd && vEnd.to > vEnd.from) return;
     root.classList.add('gliding');
@@ -1146,9 +1161,9 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
   function placePopup() {
     if (!MOB) { popup.style.alignItems = ''; popup.style.paddingTop = ''; return; }
     const pk = parseFloat(popup.style.getPropertyValue('--k')) || k;
-    const lidTopPx = (SH + 12401.5 - smaxU) * k;          // top of the big box on screen, at the bottom of the page
+    const lidTopPx = (SH + 12401.5 - endU()) * k;          // top of the big box on screen, at the bottom of the page
     popup.style.alignItems = 'flex-start';
-    popup.style.paddingTop = Math.max(12, (lidTopPx - 580 * pk) / 2) + 'px';
+    popup.style.paddingTop = Math.max(12, (lidTopPx - 654 * pk) / 2) + 'px';
   }
   function showPopup() {
     placePopup();
@@ -1164,6 +1179,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
     setTimeout(() => { if (!popShown) popup.hidden = true; }, 180);
   }
   popup.addEventListener('click', e => { if (!e.target.closest('.pop-card')) hidePopup(true); });
+  document.getElementById('popX').addEventListener('click', () => hidePopup(true));
   // HOME: glide back to the top (the ending rewinds on the way up)
   const homeBtn = document.getElementById('homeBtn');
   document.getElementById('hdrHome').addEventListener('click', e => { e.preventDefault(); homeBtn.click(); });
@@ -1223,7 +1239,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
       const key = SPIN.keyY[i + 1];
       const dist = Math.abs(sU + SPIN.stickTop - key);
       el.style.opacity = String(clamp(1 - (dist - 120) / 260));
-      el.style.transform = `translate(-50%, ${(sU + 905 - key) * k}px)`;
+      el.style.transform = `translate(-50%, ${(sU + 875 - key) * k}px)`;
     });
   }
 
