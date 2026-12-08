@@ -343,7 +343,7 @@ img { display: block; user-select: none; -webkit-user-drag: none; }
 /* ---------- phones (portrait): the page shows the middle 800 u of the 1512 frame, so the
    box is big; copy, header and pieces that sat at the edges are moved into view ---------- */
 .manifesto-m { display: none; }
-.mob .funnel { left: calc(-356px * var(--k)); width: calc(1512px * var(--k)); }
+.mob .funnel { left: calc(-1px * var(--ox) * var(--k)); width: calc(1512px * var(--k)); }
 .mob .bg { left: 0; width: 100%; }
 .mob .hdr-logo { left: calc(40px * var(--k)); top: calc(env(safe-area-inset-top, 0px) + 90px * var(--k)); width: calc(290px * var(--k)); }
 .mob .hdr-tag { left: auto; right: calc(40px * var(--k)); top: calc(env(safe-area-inset-top, 0px) + 104px * var(--k)); width: calc(240px * var(--k)); }
@@ -357,8 +357,8 @@ img { display: block; user-select: none; -webkit-user-drag: none; }
 }
 .mob .manifesto { display: none; }
 .mob .manifesto-m {
-  display: block; left: calc(72px * var(--k)); width: calc(656px * var(--k));
-  color: #fff; font-size: calc(24.5px * var(--k)); line-height: calc(34px * var(--k));
+  display: block; left: calc(52px * var(--k)); width: calc(636px * var(--k));
+  color: #fff; font-size: calc(28px * var(--k)); line-height: calc(40px * var(--k));
 }
 .mob .manifesto-m p { margin: 0 0 calc(30px * var(--k)); }
 .mob .manifesto-m p:last-child { margin-bottom: 0; }
@@ -377,6 +377,26 @@ img { display: block; user-select: none; -webkit-user-drag: none; }
 .mob .pop-card { width: calc(566px * var(--k)); height: calc(580px * var(--k)); overflow: hidden;
   border: 1px solid rgba(240,42,32,.6); box-shadow: 0 calc(18px * var(--k)) calc(60px * var(--k)) rgba(0,0,0,.6); }
 .mob .pop-inner { left: calc(-96px * var(--k)); top: calc(44px * var(--k)); }
+
+/* phones: native scroll snapping at each box front, the manifesto and the line-up (smooth, no JS) */
+html.mob { scroll-snap-type: y proximity; }
+html.mob.gliding { scroll-snap-type: none; overflow: hidden; }
+html.mob.gliding body { overflow: hidden; touch-action: none; }
+.snap { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; display: none; scroll-snap-align: start; scroll-snap-stop: normal; }
+.mob .snap { display: block; }
+.mob .snap { top: calc(var(--y) * var(--k) * 1px); }
+/* phones: tap a box to peek inside, tap again to open that day */
+.tap-hint { display: none; }
+.mob .tap-hint {
+  display: block; position: fixed; left: 0; right: 0; z-index: 21; margin: 0; text-align: center;
+  top: calc(640px * var(--k)); color: #fff; font-size: calc(22px * var(--k)); letter-spacing: .12em;
+  opacity: 0; transition: opacity .3s ease; pointer-events: none;
+}
+.mob .tap-hint.on { opacity: .85; }
+/* loading screen sits in the visible area (above Safari's toolbar), banners at top and bottom */
+.loader { inset: 0 0 auto 0; height: 100vh; height: 100svh; }
+.mob .marquee.top { top: calc(env(safe-area-inset-top, 0px) + 10 * var(--u)); }
+.mob .marquee.bottom { bottom: calc(10 * var(--u)); }
 @media (prefers-reduced-motion: reduce) {
   .marquee-track { animation-duration: calc(var(--mq-dur, 30s) * 3); }
 }
@@ -486,6 +506,12 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
 <p>ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p></div>
   <img class="abs stk" src="assets/day6/ui/sticker.png" style="--x:1248;--y:9038;--w:210" alt="Froot Loops is a trademark owned by Kellogg's, which is not affiliated with, and as far as we know does not endorse, this artwork.">
 
+  <div class="snap" style="--y:1890"></div>
+  <div class="snap" style="--y:3780"></div>
+  <div class="snap" style="--y:5670"></div>
+  <div class="snap" style="--y:7560"></div>
+  <div class="snap" style="--y:calc(8481 + var(--s1, 0))"></div>
+  <div class="snap" style="--y:calc(9331 + var(--sh, 0))"></div>
   <!-- the waiting open box (lid frames) -->
   <canvas id="lid" class="abs lid" width="1768" height="1610" style="--x:11.6;--y:calc(12401.5 + var(--sh, 0));--w:1502.8" aria-label="Open BIG**** Fruit Loop box"></canvas>
 </main>
@@ -496,6 +522,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
 <canvas id="spin" class="spin" width="1020" height="1480" aria-label="BIG Fruit Loop box spinning from BIG to BIG****"></canvas>
 
 <!-- the line-up: 5 boxes that ride the funnel down into the open box -->
+<p class="tap-hint" id="tapHint">TAP A BOX TO PEEK INSIDE</p>
 <div id="rowLayer" class="row-layer">
   <div id="row" class="row">
     <a class="slot" href="day1.html" style="--i:0" aria-label="BIG Fruit Loop: open Day 1">
@@ -648,6 +675,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
   const LAND = [1970, 3860, 5750, 7640].map(y => y - 80).concat([MANIFESTO_TOP, LINEUP_TOP]);
   const PAUSE_TOTAL = PAUSE * LAND.length;
   function vOf(s) {                       // real scroll → page position (frozen during pauses)
+    if (MOB) return s;
     let off = 0;
     for (const L of LAND) {
       if (s - off <= L) return s - off;
@@ -761,7 +789,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
   }
 
   // ---------------------------------------------------------------- state
-  let k = 1, vhU = 800, maxScrollPx = 0, smaxU = 0, MOB = false, OX = 0;
+  let k = 1, vhU = 800, maxScrollPx = 0, smaxU = 0, MOB = false, OX = 0, stableW = 0, stableH = 0;
   let spinCur = 0, spinDrawn = -1, needsSpinDraw = true;
   let lidDrawn = -1;
   let endT = 0, lastTs = 0;
@@ -770,28 +798,32 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
 
   function measure() {
     MOB = innerWidth < 900 && innerHeight > innerWidth;      // phone / portrait
-    OX = MOB ? 356 : 0;                                       // phones show the middle 800 u of the 1512 frame
-    k = root.clientWidth / (MOB ? 800 : 1512);
+    OX = MOB ? 386 : 0;                                       // phones show the middle 740 u of the 1512 frame
+    k = root.clientWidth / (MOB ? 740 : 1512);
     root.style.setProperty('--ox', OX);
     root.classList.toggle('mob', MOB);
-    popup.style.setProperty('--k', MOB ? Math.min(k, innerWidth * 0.9 / 566) : Math.min(k, innerWidth * 0.94 / 767));
+    popup.style.setProperty('--k', MOB ? Math.min(k * 1.1, innerWidth * 0.9 / 566) : Math.min(k, innerWidth * 0.94 / 767));
     // phone shifts: top black runs past SOLD OUT; red runs on under the last caption; the manifesto
     // black grows to fit its text with even padding; everything after moves down to match
-    const MPAD = 120;
+    if (innerWidth !== stableW) { stableW = innerWidth; stableH = innerHeight; } else stableH = Math.max(stableH, innerHeight);
+    const MPAD = 110;
     const mm = document.querySelector('.manifesto-m');
     S0 = MOB ? 345 : 0;
     S1 = MOB ? 405 : 0;
     root.style.setProperty('--k', k);
-    S2 = MOB && mm ? Math.max(0, Math.ceil(mm.offsetHeight / k) + 2 * MPAD - 850) : 0;
+    const textH = mm ? Math.ceil(mm.offsetHeight / k) : 0;
+    const blackH = MOB ? Math.max(textH + 2 * MPAD, Math.ceil(stableH / k)) : 850;   // at least a full screen of black
+    S2 = MOB ? Math.max(0, blackH - 850) : 0;
+    const mpadC = MOB ? Math.round((blackH - textH) / 2) : 0;
     SH = S1 + S2;
-    LS = MOB ? 800 / 1502.8 : 1;
-    for (const [n, v] of [['s0', S0], ['s1', S1], ['s2', S2], ['sh', SH], ['mpad', MOB ? MPAD : 0], ['ls', LS]]) root.style.setProperty('--' + n, v);
+    LS = MOB ? 740 / 1502.8 : 1;
+    for (const [n, v] of [['s0', S0], ['s1', S1], ['s2', S2], ['sh', SH], ['mpad', mpadC], ['ls', LS]]) root.style.setProperty('--' + n, v);
     MANIFESTO_TOP = 8481 + S1; LINEUP_TOP = 9331 + SH;
     LAND[4] = MANIFESTO_TOP; LAND[5] = LINEUP_TOP;
     ROW.cy = ROW.cy0 + SH; ROW.stickFrom = ROW.stickFrom0 + SH;
     root.style.setProperty('--k', k);
-    spacer.style.height = PAUSE_TOTAL * k + 'px';
-    vhU = innerHeight / k;
+    spacer.style.height = (MOB ? 0 : PAUSE_TOTAL * k) + 'px';   // phones scroll natively (no frozen pauses)
+    vhU = (MOB ? stableH : innerHeight) / k;
     // phones: shrink the captions so the tallest one always fits between the box and the bottom of the screen
     if (MOB) {
       root.style.setProperty('--tbs', 1);
@@ -862,6 +894,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
   function pauseBounds(i) { const s0 = LAND[i] + i * PAUSE; return [s0, s0 + PAUSE]; }   // real u
   addEventListener('wheel', e => {
     if (reduceMotion || e.ctrlKey || document.body.classList.contains('is-loading')) return;
+    if (MOB) { if (glide) e.preventDefault(); return; }   // phone layout: native scrolling + CSS snapping
     e.preventDefault();
     const now = performance.now();
     const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1) / k;   // in u
@@ -871,7 +904,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
     const dir = Math.sign(d), mag = Math.abs(d);
     if (glide) {
       if (dir > 0) return;
-      glide = null; endLatched = false; sTarget = sCur; lastTarget = sTarget;
+      glide = null; endLatched = false; sTarget = sCur; lastTarget = sTarget; root.classList.remove('gliding');
     }
     if (hold) {
       // momentum keeps fading; a new swipe jumps back up. The browser bundles wheel events,
@@ -909,9 +942,10 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
       const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;   // ease in-out
       sCur = glide.from + (glide.to - glide.from) * e;
       scrollTo(0, sCur);
-      if (p >= 1) { glide = null; sTarget = sCur = maxScrollPx; }
+      if (p >= 1) { glide = null; sTarget = sCur = maxScrollPx; root.classList.remove('gliding'); }
       return;
     }
+    if (MOB) { sTarget = sCur = scrollY; return; }   // phones: the browser does the scrolling
     const lerp = LERP;
     if (Math.abs(sTarget - sCur) < 0.3) { if (sCur !== sTarget) { sCur = sTarget; scrollTo(0, sCur); } return; }
     sCur += (sTarget - sCur) * (1 - Math.pow(1 - lerp, dt * 60));
@@ -957,7 +991,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
     const cx = (L + R) / 2;
     const yv = cyDoc - sU;
     row.style.transform =
-      `translate3d(${(cx - ROW.w / 2 - OX) * k}px, ${(yv - ROW.h / 2) * k}px, 0) scale(${scale * (MOB ? 0.56 : 1)})`;
+      `translate3d(${(cx - ROW.w / 2 - OX) * k}px, ${(yv - ROW.h / 2) * k}px, 0) scale(${scale * (MOB ? 0.52 : 1)})`;
     rowLayer.style.visibility = (yv - 400 > vhU || yv + 400 < 0) ? 'hidden' : 'visible';
 
     // near the bottom, hide anything that has dropped behind the box's front panel
@@ -966,7 +1000,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
       rowLayer.style.clipPath = `polygon(0 0, 100% 0, 100% ${yr}px, 0 ${yl}px)`;
     } else rowLayer.style.clipPath = '';
 
-    return { cyDoc, scale: scale * (MOB ? 0.56 : 1), cx };
+    return { cyDoc, scale: scale * (MOB ? 0.52 : 1), cx };
   }
 
   // ---------------------------------------------------------------- the drop + lid
@@ -1011,9 +1045,11 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
   function updateEnd(dt, r) {
     const tU = vOf(sTarget / k), goingDown = sTarget > lastTarget + 0.5, goingUp = sTarget < lastTarget - 0.5;
     lastTarget = sTarget;
-    if (!endLatched && goingDown && tU > LINEUP_TOP + 40 && maxScrollPx > 0) {
+    if (!endLatched && goingDown && tU > LINEUP_TOP + (MOB ? 150 : 40) && maxScrollPx > 0) {
       endLatched = true;
-      glide = { from: sCur, to: maxScrollPx, t0: performance.now() };   // the page scrolls itself to the box
+      glide = { from: scrollY, to: maxScrollPx, t0: performance.now() };   // the page scrolls itself to the box
+      sCur = scrollY;
+      if (MOB) { root.classList.add('gliding'); }
       sTarget = maxScrollPx; lastTarget = sTarget;
     }
     if (endLatched && goingUp && tU < smaxU - 120) endLatched = false;
@@ -1113,6 +1149,36 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
       el.style.transform = `translate(-50%, ${(sU + 905 - key) * k}px)`;
     });
   }
+
+  // ---------------------------------------------------------------- phones: tap to peek
+  // No hover on phones: the first tap opens the box and lifts its bag out; a second tap opens that day.
+  // The first time the line-up comes into view, each box opens briefly in turn as a hint.
+  const tapHint = document.getElementById('tapHint');
+  const noHover = matchMedia('(hover: none)');
+  let peekTimers = [], demoDone = false, userPeeked = false;
+  function clearPeek() { slots.forEach(x => x.classList.remove('peek')); }
+  slots.forEach(s => s.addEventListener('click', e => {
+    if (!noHover.matches && !MOB) return;
+    if (!s.classList.contains('peek')) {
+      e.preventDefault();
+      peekTimers.forEach(clearTimeout); peekTimers = []; userPeeked = true;
+      clearPeek(); s.classList.add('peek');
+    }
+  }));
+  function updateLineupHint(sU) {
+    if (!MOB) return;
+    const atLineup = Math.abs(sU - LINEUP_TOP) < 220 && !endLatched;
+    tapHint.classList.toggle('on', atLineup && !userPeeked);
+    if (atLineup && !demoDone) {
+      demoDone = true;
+      slots.forEach((s, i) => {
+        peekTimers.push(setTimeout(() => { if (!userPeeked) { clearPeek(); s.classList.add('peek'); } }, 500 + i * 750));
+      });
+      peekTimers.push(setTimeout(() => { if (!userPeeked) clearPeek(); }, 500 + slots.length * 750 + 300));
+    }
+    if (!atLineup && !endLatched && userPeeked && Math.abs(sU - LINEUP_TOP) > 600) { userPeeked = false; clearPeek(); }
+    if (endLatched) clearPeek();
+  }
   function tick(ts) {
     const dt = Math.min(0.05, lastTs ? (ts - lastTs) / 1000 : 0.016);
     lastTs = ts;
@@ -1124,6 +1190,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
     hdrEl.style.transform = pageEl.style.transform;
     updateSpin(sU, dt);
     updateCaptions(sU);
+    updateLineupHint(sU);
     updateLoops(sU, ts / 1000);
     const r = updateRow(sU);
     updateEnd(dt, r);
