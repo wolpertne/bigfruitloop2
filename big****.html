@@ -188,6 +188,7 @@ img { display: block; user-select: none; -webkit-user-drag: none; }
   .m-sticker { position: relative; display: block; width: calc(170 * var(--m)); margin: calc(-14 * var(--m)) calc(10 * var(--m)) 0 auto;
     transform: translateX(calc(-8 * var(--m))) rotate(2deg); z-index: 2; }
   .mloop { position: absolute; z-index: 0; }
+  .mloop.over { z-index: 2; }   /* the purple loop sits on top of the logo box's white outline */
   .m-logo, .m-hero, .m-buy, .m-strip, .m-panel { z-index: 1; }
   .m-pad { height: calc(36 * var(--m)); }
   .ticker { height: calc(50 * var(--m) + env(safe-area-inset-bottom, 0px)); font-size: calc(17 * var(--m)); }
@@ -252,7 +253,7 @@ ever in your favor.</p>
 </main>
 <div class="spacer"></div>
 <div class="mb" id="mb">
-  <div class="loop mloop" data-d="0.05" style="left:calc(316 * var(--m));top:calc(205 * var(--m));width:calc(110 * var(--m));height:calc(110 * var(--m));--dur:5s;--del:-0.0s;--spd:90s;--sdir:normal"><span class="spinr"><img src="assets/day6/loops/purple_hd.webp" alt=""></span></div>
+  <div class="loop mloop over" data-d="0.05" style="left:calc(316 * var(--m));top:calc(205 * var(--m));width:calc(110 * var(--m));height:calc(110 * var(--m));--dur:5s;--del:-0.0s;--spd:90s;--sdir:normal"><span class="spinr"><img src="assets/day6/loops/purple_hd.webp" alt=""></span></div>
   <div class="loop mloop" data-d="0.07" style="left:calc(-78 * var(--m));top:calc(2050 * var(--m));width:calc(200 * var(--m));height:calc(200 * var(--m));--dur:6s;--del:-1.4s;--spd:115s;--sdir:reverse"><span class="spinr"><img src="assets/day6/loops/yellow_hd.webp" alt=""></span></div>
   <a class="m-logo home-link" href="/" aria-label="Home: BIG**** Fruit Loop"><img src="assets/days/d5/logo.png" alt="Mschf's BIG**** FRUIT LOOP"></a>
   <img class="m-hero hero-m" src="assets/days/d5/hero-m.jpg" alt="The toucan on a velvet throne with a stack of Big**** Fruit Loop boxes and a giant blue fruit loop in a bowl of milk.">
