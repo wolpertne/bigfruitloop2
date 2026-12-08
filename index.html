@@ -415,6 +415,7 @@ html.mob.gliding body { overflow: hidden; touch-action: none; }
 .mob .slot:nth-child(1) { --mx: 0; --my: 0; }   .mob .slot:nth-child(2) { --mx: 308; --my: 0; }
 .mob .slot:nth-child(3) { --mx: 0; --my: 392; } .mob .slot:nth-child(4) { --mx: 308; --my: 392; }
 .mob .slot:nth-child(5) { --mx: 154; --my: 784; }
+.mob .slot.peek { z-index: 3; }   /* a lifted bag sits over the box above it */
 .mob .tap-hint {
   display: block; position: fixed; left: 0; right: 0; z-index: 21; margin: 0; text-align: center;
   top: calc(810px * var(--k)); color: #fff; font-size: calc(22px * var(--k)); letter-spacing: .12em;
@@ -855,8 +856,10 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FRUIT (LOOPS) OF YOUR LABOR.</p>
     spacer.style.height = (MOB ? 0 : PAUSE_TOTAL * k) + 'px';   // phones scroll natively (no frozen pauses)
     vhU = (MOB ? stableH : innerHeight) / k;
     if (MOB) {   // phones: the 2/2/1 line-up as big as the screen allows, centred (with its hint) in the red
-      ROW_MS = Math.min(0.95, Math.max(0.5, (vhU - 280) / 1126));
-      const gh = 1126 * ROW_MS, cy = (vhU - 76) / 2;
+      const BAG = 200, HINT = 76;                     // room above the top row for a lifted bag; hint below
+      ROW_MS = Math.min(0.86, Math.max(0.45, (vhU - 120 - HINT) / (1126 + BAG)));
+      const gh = 1126 * ROW_MS, top0 = (vhU - (BAG * ROW_MS + gh + HINT)) / 2;
+      const cy = top0 + BAG * ROW_MS + gh / 2;
       ROW_DY = cy - ROW.stickY;
       document.getElementById('tapHint').style.top = (cy + gh / 2 + 34) * k + 'px';
     }
@@ -1112,8 +1115,9 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FRUIT (LOOPS) OF YOUR LABOR.</p>
   const endU = () => MOB ? SH + BOX_BOTTOM - (visualViewport ? visualViewport.height : innerHeight) / k : maxScrollPx / k;
   function startEnd() {
     if (vEnd && vEnd.to > vEnd.from) return;
-    root.classList.add('gliding');
     const from = vEnd ? vEndPos() : Math.max(LINEUP_TOP, scrollY / k);
+    scrollTo(0, LINEUP_TOP * k);          // real scroll waits at the line-up (the page is moved by transform)
+    root.classList.add('gliding');
     vEnd = { from, to: endU(), t0: performance.now(), dur: VEND_MS * clamp((endU() - from) / Math.max(1, endU() - LINEUP_TOP), 0.25, 1) };
     endLatched = true;
   }
@@ -1127,13 +1131,17 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FRUIT (LOOPS) OF YOUR LABOR.</p>
     vEnd = { from, to: LINEUP_TOP, t0: performance.now() + wait * 1000, dur: 1300, back: true };
     endLatched = false;
   }
+  let endArmed = true;
   const REWIND_RATE = 5;   // how much faster than real time the ending plays backwards
   function updateEndPhone(dt, r) {
     if (vEnd && vEnd.back && performance.now() - vEnd.t0 >= vEnd.dur) {   // rewound: hand scrolling back
+      scrollTo(0, LINEUP_TOP * k);
       vEnd = null; root.classList.remove('gliding');
       scrollTo(0, LINEUP_TOP * k); sTarget = sCur = scrollY;
+      endArmed = false;
     }
-    if (!vEnd && !endLatched && scrollY / k > LINEUP_TOP + 80 && maxScrollPx > 0) startEnd();   // scrolled past the line-up natively
+    if (!vEnd && Math.abs(scrollY / k - LINEUP_TOP) < 40) endArmed = true;
+    if (!vEnd && !endLatched && endArmed && scrollY / k > LINEUP_TOP + 80 && maxScrollPx > 0) startEnd();   // scrolled past the line-up natively
     const done = vEnd && !vEnd.back && performance.now() - vEnd.t0 >= vEnd.dur;
     if (done) endT = Math.min(T_POP, endT + dt);
     else endT = Math.max(0, endT - dt * (vEnd && vEnd.back ? REWIND_RATE : 2.2));
@@ -1220,9 +1228,11 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FRUIT (LOOPS) OF YOUR LABOR.</p>
     hidePopup(true);
     hold = null;
     if (MOB) {
-      vEnd = null; endLatched = false; endT = 0; root.classList.remove('gliding');
-      scrollTo(0, LINEUP_TOP * k);
-      requestAnimationFrame(() => scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
+      vEnd = null; endLatched = false; endT = 0; endArmed = true; clearPeek();
+      root.classList.remove('gliding');
+      root.style.scrollSnapType = 'none';
+      scrollTo({ top: 0, behavior: 'instant' });
+      requestAnimationFrame(() => { scrollTo({ top: 0, behavior: 'instant' }); root.style.scrollSnapType = ''; });
       return;
     }
     if (reduceMotion) { scrollTo(0, 0); sTarget = sCur = 0; } else sTarget = 0;
@@ -1296,6 +1306,9 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FRUIT (LOOPS) OF YOUR LABOR.</p>
   const noHover = matchMedia('(hover: none)');
   let peekTimers = [], demoDone = false, userPeeked = false;
   function clearPeek() { slots.forEach(x => x.classList.remove('peek')); }
+  document.addEventListener('click', e => {
+    if (MOB && !e.target.closest('.slot')) { clearPeek(); peekTimers.forEach(clearTimeout); peekTimers = []; }
+  });
   slots.forEach(s => s.addEventListener('click', e => {
     if (!noHover.matches && !MOB) return;
     if (!s.classList.contains('peek')) {
