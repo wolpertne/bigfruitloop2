@@ -28,12 +28,13 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: var(--red); }
-body { font-family: var(--mono); -webkit-font-smoothing: antialiased; overflow-x: hidden; color: #fff; }
+html { overflow-x: hidden; overflow-x: clip; }
+body { font-family: var(--mono); -webkit-font-smoothing: antialiased; overflow-x: clip; color: #fff; }
 body.is-loading { overflow: hidden; }
 img { display: block; user-select: none; -webkit-user-drag: none; }
 
 .page { position: relative; width: 100%; height: calc(2619px * var(--k)); overflow: hidden; background: var(--red); }
-.spacer { height: calc(50px * var(--k)); }
+.spacer { display: none; }
 .abs { position: absolute; margin: 0;
   left: calc(var(--x) * var(--k) * 1px); top: calc(var(--y) * var(--k) * 1px); }
 .abs[style*="--w"] { width: calc(var(--w) * var(--k) * 1px); }
@@ -111,8 +112,9 @@ img { display: block; user-select: none; -webkit-user-drag: none; }
 
 /* ticker */
 .ticker {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-  height: calc(51px * var(--k)); background: var(--tick-bg); color: var(--tick-fg);
+  position: relative; z-index: 5;   /* sits at the very end of the page, like the Figma frame */
+  height: calc(51px * var(--k) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: border-box; background: var(--tick-bg); color: var(--tick-fg);
   overflow: hidden; white-space: nowrap; display: flex; align-items: center;
   font-size: calc(20.5px * var(--k)); line-height: 1; letter-spacing: .02em;
   text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -187,8 +189,8 @@ img { display: block; user-select: none; -webkit-user-drag: none; }
     transform: translateX(calc(-8 * var(--m))) rotate(2deg); z-index: 2; }
   .mloop { position: absolute; z-index: 0; }
   .m-logo, .m-hero, .m-buy, .m-strip, .m-panel { z-index: 1; }
-  .m-pad { height: calc(120 * var(--m) + env(safe-area-inset-bottom, 0px)); }
-  .ticker { height: calc(50 * var(--m)); font-size: calc(17 * var(--m)); }
+  .m-pad { height: calc(36 * var(--m)); }
+  .ticker { height: calc(50 * var(--m) + env(safe-area-inset-bottom, 0px)); font-size: calc(17 * var(--m)); }
   .ticker-track { padding-left: calc(15 * var(--m)); }
   .loader { --u: calc(100vw / 700); }
   .marquee.top { top: calc(env(safe-area-inset-top, 0px) + 10 * var(--u)); }
@@ -240,7 +242,7 @@ FRUIT LOOP COLOR IS RANDOM!</p>
   <h2 class="abs head" style="--x:244;--y:1799;--w:422;--h:25">for the modern american consumer</h2>
   <p class="abs copy" style="--x:264;--y:1847;--w:385">Medical bills, student loans, and nowadays even groceries. Life is, unfortunately, expensive. And in fact, it’s 15.3% more expensive than in 2022. But hey, we’re good guys, we’re on your side. You can trust this corporation, which is why as the world got more expensive, we never budged on that budget. So please, while you can’t afford other everyday staples, enjoy this Big**** Fruit Loop that is the same**** as it was in 2022. 
 
-And happy Hunger Games in those grocery stores. May the Consumer Price Index be
+And happy Hunger Games to those in grocery stores. May the Consumer Price Index be
 ever in your favor.</p>
   <div class="abs loop" data-d="0.14" style="--x:1171.0;--y:793.0;--w:300;--h:300;--dur:4.5s;--del:-0.0s;--spd:45s;--sdir:normal"><span class="spinr"><img src="assets/day6/loops/purple_hd.webp" alt=""></span></div>
   <div class="abs loop" data-d="0.20" style="--x:-116.0;--y:1074.0;--w:300;--h:300;--dur:5.3s;--del:-1.3s;--spd:62s;--sdir:reverse"><span class="spinr"><img src="assets/day6/loops/green_hd.webp" alt=""></span></div>
@@ -269,7 +271,7 @@ CONTAINS WHEAT &amp; EGGS
 FRUIT LOOP COLOR IS RANDOM!</p></section>
   <section class="m-panel"><h2>For the Modern<br>American Consumer</h2><p class="m-body">Medical bills, student loans, and nowadays even groceries. Life is, unfortunately, expensive. And in fact, it’s 15.3% more expensive than in 2022. But hey, we’re good guys, we’re on your side. You can trust this corporation, which is why as the world got more expensive, we never budged on that budget. So please, while you can’t afford other everyday staples, enjoy this Big**** Fruit Loop that is the same**** as it was in 2022. 
 
-And happy Hunger Games in those grocery stores. May the Consumer Price Index be ever in your favor.</p></section>
+And happy Hunger Games to those in grocery stores. May the Consumer Price Index be ever in your favor.</p></section>
   <img class="m-sticker" src="assets/day6/ui/sticker.png" alt="Froot Loops is a trademark owned by Kellogg's, which is not affiliated with, and as far as we know does not endorse, this artwork.">
   <div class="m-pad"></div>
 </div>
@@ -389,7 +391,9 @@ And happy Hunger Games in those grocery stores. May the Consumer Price Index be 
     const l = document.getElementById('loader');
     l.classList.add('done'); document.body.classList.remove('is-loading');
     setTimeout(() => l.remove(), 900);
-    setTimeout(() => track.classList.add('rolled'), 900);
+    // 00:01 → 00:00 rolls over when the bar scrolls into view
+    const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { setTimeout(() => track.classList.add('rolled'), 350); io.disconnect(); } }, { threshold: 0.6 });
+    io.observe(document.getElementById('ticker'));
   });
   addEventListener('pageshow', e => { if (e.persisted) { const l = document.getElementById('loader'); if (l) l.remove(); document.body.classList.remove('is-loading'); track.classList.add('rolled'); } });
 })();
