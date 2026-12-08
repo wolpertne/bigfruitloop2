@@ -360,13 +360,16 @@ img { display: block; user-select: none; -webkit-user-drag: none; }
 .mob .hdr-tag { left: auto; right: calc(40px * var(--k)); top: calc(env(safe-area-inset-top, 0px) + 104px * var(--k)); width: calc(240px * var(--k)); }
 .mob .sold { top: calc((var(--y) + 200) * var(--k) * 1px); transition: opacity .15s linear; }
 .mob .tb {
-  left: 50%; transform: translateX(-50%);
+  position: fixed; top: calc(var(--tbtop, 720) * var(--k) * 1px);
+  left: 50%; transform: translateX(-50%); opacity: 0; text-align: center;
   pointer-events: none; z-index: 12;
   white-space: normal; text-wrap: pretty; box-sizing: border-box; width: calc(386px * var(--k));   /* = the box's width */
   font-size: calc(32px * var(--k) * var(--tbs, 1)); line-height: calc(41px * var(--k) * var(--tbs, 1));
   padding: calc(18px * var(--k) * var(--tbs, 1)) calc(18px * var(--k) * var(--tbs, 1));
   border-width: 2px; background: var(--red); box-shadow: 0 0 0 calc(14px * var(--k)) var(--red);
 }
+.mob .loop.m-purple-top { left: calc(560px * var(--k)); top: calc(911px * var(--k)); }   /* phones: big purple loop pushed in, over the black/red edge */
+.mob .loop.m-purple-sohey { left: calc(40px * var(--k)); }   /* phones: purple loop out from under the SO HEY box */
 .mob .manifesto { display: none; }
 .mob .manifesto-m {
   display: block; left: calc(92px * var(--k)); width: calc(556px * var(--k)); text-wrap: pretty;
@@ -459,7 +462,7 @@ html.mob.gliding body { overflow: hidden; touch-action: none; }
 
   <!-- floating loops (evergreen assets; parallax + float set in the script) -->
   <img class="abs loop" src="assets/day6/loops/green_hd.webp" data-d="0.132" data-r="1" style="--x:-253;--y:374;--w:547" alt="">
-  <img class="abs loop" src="assets/day6/loops/purple_hd.webp" data-d="0.220" data-r="1" style="--x:1109;--y:733;--w:570" alt="">
+  <img class="abs loop m-purple-top" src="assets/day6/loops/purple_hd.webp" data-d="0.220" data-r="1" style="--x:1109;--y:733;--w:570" alt="">
   <img class="abs loop" src="assets/day6/loops/yellow_hd.webp" data-d="0.264" data-r="1" style="--x:-168;--y:1698.9;--w:616" alt="">
   <img class="abs loop" src="assets/day6/loops/blue_hd.webp" data-d="0.176" data-r="1" style="--x:1226;--y:2571.1;--w:405" alt="">
   <img class="abs loop" src="assets/day6/loops/red_hd.webp" data-d="0.220" data-r="1" style="--x:-171;--y:3147.1;--w:414" alt="">
@@ -472,7 +475,7 @@ html.mob.gliding body { overflow: hidden; touch-action: none; }
   <img class="abs loop" src="assets/day6/loops/red_hd.webp" data-d="0.132" data-r="1" style="--x:1190;--y:7323.8;--w:104" alt="">
   <img class="abs loop" src="assets/day6/loops/green_hd.webp" data-d="0.088" data-r="1" style="--x:1112;--y:7684;--w:35" alt="">
   <img class="abs loop" src="assets/day6/loops/yellow_hd.webp" data-d="0.088" data-r="1" style="--x:1064;--y:8079;--w:34" alt="">
-  <img class="abs loop" src="assets/day6/loops/purple_hd.webp" data-d="0.066" data-r="1" style="--x:534;--y:8319;--w:36" alt="">
+  <img class="abs loop m-purple-sohey" src="assets/day6/loops/purple_hd.webp" data-d="0.066" data-r="1" style="--x:534;--y:8319;--w:36" alt="">
 
   <!-- sold out (slides behind the box as you scroll) -->
   <img class="abs sold" src="assets/day6/ui/sold-out.svg" style="--x:544;--y:685;--w:422" alt="Sold out">
@@ -524,11 +527,11 @@ APPROXIMATION FLAVORED, ARTIFICIALLY-COLORED, LOOP REPRESENT, IMMORTALIZE, EPITO
 CHIP BAGS, SHORTENED KETCHUP BOTTLES, WEIRDLY SHAPED TOBLERONES, AND ALL OTHER GROCERY STORE VICTIMS
 OF SHRINKFLATION.
 
-ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
+ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FRUIT (LOOPS) OF YOUR LABOR.</p>
   <div class="abs manifesto-m" style="--x:0;--y:calc(8481 + var(--s1, 0) + var(--mpad, 0))"><p>THAT’S WHY WE’RE TAKING CORPORATE SHRINKFLATION TO ITS ILLOGICAL EXTREME, BECAUSE:</p>
 <ol><li>1. IT’S CRAZY THAT WHILE COMPANIES GET MORE, WE GET LESS.</li><li>2. WE’RE TIRED OF MISLEADING PACKAGES, AND SHRINKING PORTIONS</li><li>3. A TINY FRUIT LOOP WOULD BE FUNNY LOL.</li></ol>
 <p>SO, WITHIN ITS TINY, 1 CENTIMETER DIAMETER BODY, LET THIS INCREASINGLY MINIATURIZED, FRUIT-APPROXIMATION FLAVORED, ARTIFICIALLY-COLORED, LOOP REPRESENT, IMMORTALIZE, EPITOMIZE THE AIR-FILLED CHIP BAGS, SHORTENED KETCHUP BOTTLES, WEIRDLY SHAPED TOBLERONES, AND ALL OTHER GROCERY STORE VICTIMS OF SHRINKFLATION.</p>
-<p>ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p></div>
+<p>ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FRUIT (LOOPS) OF YOUR LABOR.</p></div>
   <img class="abs stk" src="assets/day6/ui/sticker.png" style="--x:1248;--y:9038;--w:210" alt="Froot Loops is a trademark owned by Kellogg's, which is not affiliated with, and as far as we know does not endorse, this artwork.">
 
   <div class="snap" style="--y:1890"></div>
@@ -851,6 +854,12 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
     root.style.setProperty('--k', k);
     spacer.style.height = (MOB ? 0 : PAUSE_TOTAL * k) + 'px';   // phones scroll natively (no frozen pauses)
     vhU = (MOB ? stableH : innerHeight) / k;
+    if (MOB) {   // phones: the 2/2/1 line-up as big as the screen allows, centred (with its hint) in the red
+      ROW_MS = Math.min(0.95, Math.max(0.5, (vhU - 280) / 1126));
+      const gh = 1126 * ROW_MS, cy = (vhU - 76) / 2;
+      ROW_DY = cy - ROW.stickY;
+      document.getElementById('tapHint').style.top = (cy + gh / 2 + 34) * k + 'px';
+    }
     // phones: shrink the captions so the tallest one always fits between the box and the bottom of the screen
     if (MOB) {
       root.style.setProperty('--tbs', 1);
@@ -1005,7 +1014,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
     const vc = sU + vhU / 2;
     for (const L of loops) {
       if (Math.abs(L.cy - vc) > vhU + L.h) continue;   // off screen: skip
-      const par = -(L.cy - vc) * L.d;                  // drifts slower than the page
+      const par = MOB ? 0 : -(L.cy - vc) * L.d;        // drifts slower than the page (desktop only: on phones it shakes)
       const bob = Math.sin(t * L.sp + L.ph) * L.amp;
       const rot = L.r0 + L.dir * t * L.rs + Math.sin(t * L.sp * 0.9 + L.ph) * 9;   // slow spin + wiggle
       const sway = Math.cos(t * L.sp * 0.7 + L.ph) * L.amp * 0.6;
@@ -1014,13 +1023,13 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
   }
 
   // ---------------------------------------------------------------- line-up + funnel
-  const ROW_MS = 0.57;   // phones: grid scale
+  let ROW_MS = 0.57, ROW_DY = 0;   // phones: grid scale + how far the grid sits below the old row centre (set in measure)
   const SLOT_CX_M = [114, 422, 114, 422, 268];
   function rowEndY() { return SH + LID_TOP + (TIP - 70 - LID_TOP) * LS - 30 * (1 - LS); }
 
   function updateRow(sU) {
     let cyDoc;
-    if (sU < ROW.stickFrom) cyDoc = ROW.cy;
+    if (sU < ROW.stickFrom) cyDoc = ROW.cy + (MOB ? ROW_DY : 0);
     else {
       const sm = MOB ? endU() : smaxU;                  // phones end with the big box on the screen's bottom edge
       const p = clamp((sU - ROW.stickFrom) / Math.max(1, sm - ROW.stickFrom));
@@ -1029,7 +1038,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
         const ye = rowEndY(), fs = (FUNNEL.R(ye) - FUNNEL.L(ye)) / 1512;
         y1 -= (563 * ROW_MS - 171 * 0.52) * fs;
       }
-      cyDoc = sU + ROW.stickY + (y1 - ROW.stickY) * p;
+      cyDoc = sU + ROW.stickY + (MOB ? ROW_DY * (1 - p) : 0) + (y1 - ROW.stickY) * p;
     }
     const L = FUNNEL.L(cyDoc), R = FUNNEL.R(cyDoc);
     const scale = (R - L) / 1512;                       // shrink with the red space
@@ -1112,9 +1121,13 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
     if (!vEnd || vEnd.to < vEnd.from) return;
     const from = vEndPos();
     hidePopup(); popDismissed = false;
-    vEnd = { from, to: LINEUP_TOP, t0: performance.now(), dur: 1300, back: true };
+    // play the ending backwards first (lid opens, boxes hop back out) while the page holds still,
+    // then glide back up to the line-up
+    const wait = endT / REWIND_RATE;
+    vEnd = { from, to: LINEUP_TOP, t0: performance.now() + wait * 1000, dur: 1300, back: true };
     endLatched = false;
   }
+  const REWIND_RATE = 5;   // how much faster than real time the ending plays backwards
   function updateEndPhone(dt, r) {
     if (vEnd && vEnd.back && performance.now() - vEnd.t0 >= vEnd.dur) {   // rewound: hand scrolling back
       vEnd = null; root.classList.remove('gliding');
@@ -1123,7 +1136,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
     if (!vEnd && !endLatched && scrollY / k > LINEUP_TOP + 80 && maxScrollPx > 0) startEnd();   // scrolled past the line-up natively
     const done = vEnd && !vEnd.back && performance.now() - vEnd.t0 >= vEnd.dur;
     if (done) endT = Math.min(T_POP, endT + dt);
-    else endT = Math.max(0, endT - dt * 2.2);
+    else endT = Math.max(0, endT - dt * (vEnd && vEnd.back ? REWIND_RATE : 2.2));
     homeBtn.classList.toggle('show', endT >= T_LID_END);
     applyFall(Math.min(endT, T_FALL), r);
     funnelEl.style.opacity = String(1 - clamp((endT - (T_FALL - 0.15)) / 0.4));
@@ -1260,14 +1273,19 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
     el.innerHTML = el.innerHTML.replace(/([^\s>]+-[^\s<]+)/g, '<span style="white-space:nowrap">$1</span>');
   });
   const soldEl = document.querySelector('.sold');
+  let tbTopSet = null;
   function updateCaptions(sU) {
+    if (MOB) {                                         // screen spot just under the box
+      const tt = Math.round((880 - (175 - boxLift(sU))) * 10) / 10;
+      if (tt !== tbTopSet) { root.style.setProperty('--tbtop', tt); tbTopSet = tt; }
+    }
     if (soldEl) soldEl.style.opacity = MOB ? String(clamp((930 - sU - 875) / 60)) : '';
     tbs.forEach((el, i) => {
       if (!MOB) { if (el.style.opacity) { el.style.opacity = ''; el.style.transform = ''; } return; }
       const key = SPIN.keyY[i + 1];
       const dist = Math.abs(sU + SPIN.stickTop - key);
       el.style.opacity = String(clamp(1 - (dist - 120) / 260));
-      el.style.transform = `translate(-50%, ${(sU + 880 - (175 - boxLift(sU)) - key) * k}px)`;
+      el.style.visibility = dist > 380 ? 'hidden' : '';
     });
   }
 
