@@ -362,14 +362,14 @@ img { display: block; user-select: none; -webkit-user-drag: none; }
 .mob .tb {
   left: 50%; transform: translateX(-50%);
   pointer-events: none; z-index: 12;
-  white-space: normal; text-wrap: pretty; box-sizing: border-box; width: calc(664px * var(--k));
-  font-size: calc(34px * var(--k) * var(--tbs, 1)); line-height: calc(48px * var(--k) * var(--tbs, 1));
-  padding: calc(24px * var(--k) * var(--tbs, 1)) calc(28px * var(--k) * var(--tbs, 1));
+  white-space: normal; text-wrap: pretty; box-sizing: border-box; width: calc(386px * var(--k));   /* = the box's width */
+  font-size: calc(32px * var(--k) * var(--tbs, 1)); line-height: calc(41px * var(--k) * var(--tbs, 1));
+  padding: calc(18px * var(--k) * var(--tbs, 1)) calc(18px * var(--k) * var(--tbs, 1));
   border-width: 2px; background: var(--red); box-shadow: 0 0 0 calc(14px * var(--k)) var(--red);
 }
 .mob .manifesto { display: none; }
 .mob .manifesto-m {
-  display: block; left: calc(52px * var(--k)); width: calc(636px * var(--k));
+  display: block; left: calc(92px * var(--k)); width: calc(556px * var(--k)); text-wrap: pretty;
   color: #fff; font-size: calc(28px * var(--k)); line-height: calc(40px * var(--k));
 }
 .mob .manifesto-m p { margin: 0 0 calc(30px * var(--k)); }
@@ -407,9 +407,14 @@ html.mob.gliding body { overflow: hidden; touch-action: none; }
 .mob .snap { top: calc(var(--y) * var(--k) * 1px); }
 /* phones: tap a box to peek inside, tap again to open that day */
 .tap-hint { display: none; }
+.mob .row { width: calc(536px * var(--k)); height: calc(1126px * var(--k)); transform-origin: calc(268px * var(--k)) calc(563px * var(--k)); }
+.mob .slot { left: calc(var(--mx) * var(--k) * 1px); top: calc(var(--my) * var(--k) * 1px); }
+.mob .slot:nth-child(1) { --mx: 0; --my: 0; }   .mob .slot:nth-child(2) { --mx: 308; --my: 0; }
+.mob .slot:nth-child(3) { --mx: 0; --my: 392; } .mob .slot:nth-child(4) { --mx: 308; --my: 392; }
+.mob .slot:nth-child(5) { --mx: 154; --my: 784; }
 .mob .tap-hint {
   display: block; position: fixed; left: 0; right: 0; z-index: 21; margin: 0; text-align: center;
-  top: calc(640px * var(--k)); color: #fff; font-size: calc(22px * var(--k)); letter-spacing: .12em;
+  top: calc(810px * var(--k)); color: #fff; font-size: calc(22px * var(--k)); letter-spacing: .12em;
   opacity: 0; transition: opacity .3s ease; pointer-events: none;
 }
 .mob .tap-hint.on { opacity: .85; }
@@ -827,7 +832,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
     // phone shifts: top black runs past SOLD OUT; red runs on under the last caption; the manifesto
     // black grows to fit its text with even padding; everything after moves down to match
     if (innerWidth !== stableW) { stableW = innerWidth; stableH = innerHeight; } else stableH = Math.max(stableH, innerHeight);
-    const MPAD = 110;
+    const MPAD = 170;
     const mm = document.querySelector('.manifesto-m');
     S0 = MOB ? 345 : 0;
     S1 = MOB ? 405 : 0;
@@ -842,6 +847,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
     MANIFESTO_TOP = 8481 + S1; LINEUP_TOP = 9331 + SH;
     LAND[4] = MANIFESTO_TOP; LAND[5] = LINEUP_TOP;
     ROW.cy = ROW.cy0 + SH; ROW.stickFrom = ROW.stickFrom0 + SH;
+    ROW.w = MOB ? 536 : 1329; ROW.h = MOB ? 1126 : 342;   // phones: 2 / 2 / 1 grid
     root.style.setProperty('--k', k);
     spacer.style.height = (MOB ? 0 : PAUSE_TOTAL * k) + 'px';   // phones scroll natively (no frozen pauses)
     vhU = (MOB ? stableH : innerHeight) / k;
@@ -849,8 +855,8 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
     if (MOB) {
       root.style.setProperty('--tbs', 1);
       const tallest = Math.max(...[...document.querySelectorAll('.tb')].map(el => el.offsetHeight)) / k;
-      const room = vhU - 875 - 30;
-      root.style.setProperty('--tbs', Math.max(0.7, Math.min(1, room / tallest)).toFixed(3));
+      const room = vhU - (880 - (175 - BOX_LIFT_TO)) - 24;
+      root.style.setProperty('--tbs', Math.max(0.75, Math.min(1, room / tallest)).toFixed(3));
     } else root.style.removeProperty('--tbs');
     maxScrollPx = Math.max(0, document.scrollingElement.scrollHeight - innerHeight);
     sTarget = clamp(sTarget, 0, maxScrollPx);
@@ -859,6 +865,13 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
   }
 
   // ---------------------------------------------------------------- spin box
+  // phones: the box starts 175 u lower (under the header + SOLD OUT), then eases up to BOX_LIFT_TO
+  // so there's room for bigger captions under it
+  const BOX_LIFT_TO = 15;
+  function boxLift(sU) {
+    const p = clamp((sU - 250) / 1100), e = p * p * (3 - 2 * p);
+    return 175 - (175 - BOX_LIFT_TO) * e;
+  }
   function updateSpin(sU, dt) {
     const boxTop = clamp(sU + SPIN.stickTop, SPIN.keyY[0], SPIN.keyY[4]);
     const target = spinTarget(boxTop);
@@ -869,7 +882,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
     if (Math.abs(target - spinCur) < 0.05) spinCur = target;
 
     const yv = (boxTop - sU - SPIN.topOffset) * k;
-    spinCv.style.transform = `translate3d(${(SPIN.left - OX) * k}px, ${yv + (MOB ? 175 * k : 0)}px, 0)`;
+    spinCv.style.transform = `translate3d(${(SPIN.left - OX) * k}px, ${yv + (MOB ? boxLift(sU) * k : 0)}px, 0)`;
     spinCv.style.visibility = (yv > innerHeight || yv < -720 * k) ? 'hidden' : 'visible';
 
     const f = Math.round(spinCur);                    // one clean frame, never a blend
@@ -1001,6 +1014,8 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
   }
 
   // ---------------------------------------------------------------- line-up + funnel
+  const ROW_MS = 0.57;   // phones: grid scale
+  const SLOT_CX_M = [114, 422, 114, 422, 268];
   function rowEndY() { return SH + LID_TOP + (TIP - 70 - LID_TOP) * LS - 30 * (1 - LS); }
 
   function updateRow(sU) {
@@ -1009,7 +1024,11 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
     else {
       const sm = MOB ? endU() : smaxU;                  // phones end with the big box on the screen's bottom edge
       const p = clamp((sU - ROW.stickFrom) / Math.max(1, sm - ROW.stickFrom));
-      const y1 = rowEndY() - sm;                     // where the row sits on screen at the bottom
+      let y1 = rowEndY() - sm;                       // where the row sits on screen at the bottom
+      if (MOB) {                                         // phones: keep the grid's bottom where the old row's was
+        const ye = rowEndY(), fs = (FUNNEL.R(ye) - FUNNEL.L(ye)) / 1512;
+        y1 -= (563 * ROW_MS - 171 * 0.52) * fs;
+      }
       cyDoc = sU + ROW.stickY + (y1 - ROW.stickY) * p;
     }
     const L = FUNNEL.L(cyDoc), R = FUNNEL.R(cyDoc);
@@ -1017,7 +1036,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
     const cx = (L + R) / 2;
     const yv = cyDoc - sU;
     row.style.transform =
-      `translate3d(${(cx - ROW.w / 2 - OX) * k}px, ${(yv - ROW.h / 2) * k}px, 0) scale(${scale * (MOB ? 0.52 : 1)})`;
+      `translate3d(${(cx - ROW.w / 2 - OX) * k}px, ${(yv - ROW.h / 2) * k}px, 0) scale(${scale * (MOB ? ROW_MS : 1)})`;
     rowLayer.style.visibility = (yv - 400 > vhU || yv + 400 < 0) ? 'hidden' : 'visible';
 
     // near the bottom, hide anything that has dropped behind the box's front panel
@@ -1026,7 +1045,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
       rowLayer.style.clipPath = `polygon(0 0, 100% 0, 100% ${yr}px, 0 ${yl}px)`;
     } else rowLayer.style.clipPath = '';
 
-    return { cyDoc, scale: scale * (MOB ? 0.52 : 1), cx };
+    return { cyDoc, scale: scale * (MOB ? ROW_MS : 1), cx };
   }
 
   // ---------------------------------------------------------------- the drop + lid
@@ -1049,7 +1068,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
       // a little hop up, then gravity: y goes slightly negative before accelerating down
       const hop = Math.sin(Math.min(p / 0.28, 1) * Math.PI) * 0.09 * (p < 0.28 ? 1 : 0);
       const g = p < 0.28 ? -hop : Math.pow((p - 0.28) / 0.72, 2);
-      const xToCentre = (ROW.w / 2 - (i * 273.75 + 114)) * 0.55 * Math.min(1, p * 1.4);   // drawn to the opening
+      const xToCentre = (ROW.w / 2 - (MOB ? SLOT_CX_M[i] : i * 273.75 + 114)) * 0.55 * Math.min(1, p * 1.4);   // drawn to the opening
       const sc = 1 - 0.18 * Math.max(0, g);                // shrinks a touch as it drops in
       s.style.transform = `translate(${xToCentre * k}px, ${localDist * g * k}px) rotate(${j.rot * Math.max(0, p)}deg) scale(${sc})`;
     });
@@ -1231,6 +1250,15 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
   // ---------------------------------------------------------------- loop
   // Phones: each white text box rides just under the box and fades in while its box faces front
   const tbs = [...document.querySelectorAll('.tb')];
+  document.querySelectorAll('.tb, .manifesto-m p, .manifesto-m li').forEach(el => {
+    const n = [...el.childNodes].reverse().find(t => t.nodeType === 3 && / \S/.test(t.nodeValue));
+    if (n) n.nodeValue = n.nodeValue.replace(/ (\S+\s*)$/, '\u00a0$1');
+  });
+  // phones: never split a hyphenated word (K-SHAPED, LAISSEZ-FAIRE) across two lines
+  // (desktop captions are pre-set lines, so this changes nothing there)
+  tbs.forEach(el => {
+    el.innerHTML = el.innerHTML.replace(/([^\s>]+-[^\s<]+)/g, '<span style="white-space:nowrap">$1</span>');
+  });
   const soldEl = document.querySelector('.sold');
   function updateCaptions(sU) {
     if (soldEl) soldEl.style.opacity = MOB ? String(clamp((930 - sU - 875) / 60)) : '';
@@ -1239,7 +1267,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FROOT (LOOPS) OF YOUR LABOR.</p>
       const key = SPIN.keyY[i + 1];
       const dist = Math.abs(sU + SPIN.stickTop - key);
       el.style.opacity = String(clamp(1 - (dist - 120) / 260));
-      el.style.transform = `translate(-50%, ${(sU + 875 - key) * k}px)`;
+      el.style.transform = `translate(-50%, ${(sU + 880 - (175 - boxLift(sU)) - key) * k}px)`;
     });
   }
 
