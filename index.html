@@ -855,8 +855,12 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FRUIT (LOOPS) OF YOUR LABOR.</p>
     root.style.setProperty('--k', k);
     spacer.style.height = (MOB ? 0 : PAUSE_TOTAL * k) + 'px';   // phones scroll natively (no frozen pauses)
     vhU = (MOB ? stableH : innerHeight) / k;
+    // phones: the funnel's stem stops inside the big box, so no red peeks out under it
+    const stemB = MOB ? 13050 : FBOT;
+    document.getElementById('funnelPoly').setAttribute('points',
+      `0,9331 1512,9331 1512,${FR0} 803.96,${TIP} 803.96,${stemB} 735.34,${stemB} 735.34,${TIP} 0,${FL0}`);
     if (MOB) {   // phones: the 2/2/1 line-up as big as the screen allows, centred (with its hint) in the red
-      const BAG = 200, HINT = 76;                     // room above the top row for a lifted bag; hint below
+      const BAG = 250, HINT = 76;                     // room above the top row for a lifted bag; hint below
       ROW_MS = Math.min(0.86, Math.max(0.45, (vhU - 120 - HINT) / (1126 + BAG)));
       const gh = 1126 * ROW_MS, top0 = (vhU - (BAG * ROW_MS + gh + HINT)) / 2;
       const cy = top0 + BAG * ROW_MS + gh / 2;
