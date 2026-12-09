@@ -362,13 +362,14 @@ img { display: block; user-select: none; -webkit-user-drag: none; }
 .mob .tb {
   position: fixed; top: calc(var(--tbtop, 720) * var(--k) * 1px);
   left: 50%; transform: translateX(-50%); opacity: 0; text-align: center;
-  pointer-events: none; z-index: 12;
+  pointer-events: none; z-index: 9;
   white-space: normal; text-wrap: pretty; box-sizing: border-box; width: calc(386px * var(--k));   /* = the box's width */
   font-size: calc(32px * var(--k) * var(--tbs, 1)); line-height: calc(41px * var(--k) * var(--tbs, 1));
   padding: calc(18px * var(--k) * var(--tbs, 1)) calc(18px * var(--k) * var(--tbs, 1));
   border-width: 2px; background: var(--red); box-shadow: 0 0 0 calc(14px * var(--k)) var(--red);
 }
 .mob .loop.m-purple-top { left: calc(560px * var(--k)); top: calc(911px * var(--k)); }   /* phones: big purple loop pushed in, over the black/red edge */
+.mob .loop.m-blue-left { left: calc(-40px * var(--k)); }   /* phones: blue loop scooted in under the 2nd caption */
 .mob .loop.m-purple-sohey { left: calc(40px * var(--k)); }   /* phones: purple loop out from under the SO HEY box */
 .mob .manifesto { display: none; }
 .mob .manifesto-m {
@@ -468,7 +469,7 @@ html.mob.gliding body { overflow: hidden; touch-action: none; }
   <img class="abs loop" src="assets/day6/loops/blue_hd.webp" data-d="0.176" data-r="1" style="--x:1226;--y:2571.1;--w:405" alt="">
   <img class="abs loop" src="assets/day6/loops/red_hd.webp" data-d="0.220" data-r="1" style="--x:-171;--y:3147.1;--w:414" alt="">
   <img class="abs loop" src="assets/day6/loops/green_hd.webp" data-d="0.308" data-r="1" style="--x:1022;--y:3521.7;--w:390" alt="">
-  <img class="abs loop" src="assets/day6/loops/blue_hd.webp" data-d="0.198" data-r="1" style="--x:132;--y:4767.9;--w:252" alt="">
+  <img class="abs loop m-blue-left" src="assets/day6/loops/blue_hd.webp" data-d="0.198" data-r="1" style="--x:132;--y:4767.9;--w:252" alt="">
   <img class="abs loop" src="assets/day6/loops/purple_hd.webp" data-d="0.264" data-r="1" style="--x:1069;--y:4962.6;--w:236" alt="">
   <img class="abs loop" src="assets/day6/loops/green_hd.webp" data-d="0.154" data-r="1" style="--x:218;--y:5681.3;--w:238" alt="">
   <img class="abs loop" src="assets/day6/loops/blue_hd.webp" data-d="0.110" data-r="1" style="--x:1057;--y:6600.6;--w:104" alt="">
@@ -539,8 +540,6 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FRUIT (LOOPS) OF YOUR LABOR.</p>
   <div class="snap" style="--y:3780"></div>
   <div class="snap" style="--y:5670"></div>
   <div class="snap" style="--y:7560"></div>
-  <div class="snap" style="--y:calc(8481 + var(--s1, 0))"></div>
-  <div class="snap" style="--y:calc(9331 + var(--sh, 0))"></div>
   <!-- the waiting open box (lid frames) -->
   <canvas id="lid" class="abs lid" width="1768" height="1610" style="--x:11.6;--y:calc(12401.5 + var(--sh, 0));--w:1502.8" aria-label="Open BIG**** Fruit Loop box"></canvas>
 </main>
@@ -1160,9 +1159,10 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FRUIT (LOOPS) OF YOUR LABOR.</p>
   let tY = null;
   addEventListener('touchstart', e => { tY = e.touches[0].clientY; }, { passive: true });
   addEventListener('touchmove', e => {
-    if (!MOB || tY === null || e.target.closest('.pop-card')) return;
+    if (!MOB || tY === null || e.target.closest('.pop-card, .home-btn')) return;
     const dy = e.touches[0].clientY - tY;
     if (vEnd) {
+      if (Math.abs(dy) < 8) return;                  // a tap, not a swipe
       e.preventDefault();
       if (dy > 25) { rewindEnd(); tY = null; }
       return;
@@ -1227,6 +1227,11 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FRUIT (LOOPS) OF YOUR LABOR.</p>
   // HOME: glide back to the top (the ending rewinds on the way up)
   const homeBtn = document.getElementById('homeBtn');
   document.getElementById('hdrHome').addEventListener('click', e => { e.preventDefault(); homeBtn.click(); });
+  homeBtn.addEventListener('touchend', e => {
+    if (!MOB) return;
+    e.preventDefault();                                // no ghost click afterwards
+    homeBtn.click();
+  });
   homeBtn.addEventListener('click', e => {
     e.preventDefault();
     hidePopup(true);
@@ -1236,7 +1241,13 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FRUIT (LOOPS) OF YOUR LABOR.</p>
       root.classList.remove('gliding');
       root.style.scrollSnapType = 'none';
       scrollTo({ top: 0, behavior: 'instant' });
-      requestAnimationFrame(() => { scrollTo({ top: 0, behavior: 'instant' }); root.style.scrollSnapType = ''; });
+      requestAnimationFrame(() => scrollTo({ top: 0, behavior: 'instant' }));
+      let tries = 0;                                   // iOS can drop a scroll made while the page was locked
+      const settle = () => {
+        if (scrollY > 2 && tries++ < 12) { scrollTo({ top: 0, behavior: 'instant' }); setTimeout(settle, 40); }
+        else root.style.scrollSnapType = '';
+      };
+      setTimeout(settle, 40);
       return;
     }
     if (reduceMotion) { scrollTo(0, 0); sTarget = sCur = 0; } else sTarget = 0;
@@ -1279,7 +1290,7 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FRUIT (LOOPS) OF YOUR LABOR.</p>
   const tbs = [...document.querySelectorAll('.tb')];
   document.querySelectorAll('.tb, .manifesto-m p, .manifesto-m li').forEach(el => {
     const n = [...el.childNodes].reverse().find(t => t.nodeType === 3 && / \S/.test(t.nodeValue));
-    if (n) n.nodeValue = n.nodeValue.replace(/ (\S+\s*)$/, '\u00a0$1');
+    if (n) n.nodeValue = n.nodeValue.replace(/(\S+) (\S+\s*)$/, (m, a, z) => (a + z).trim().length <= 14 ? a + '\u00a0' + z : m);   // only short pairs, so they can't overflow
   });
   // phones: never split a hyphenated word (K-SHAPED, LAISSEZ-FAIRE) across two lines
   // (desktop captions are pre-set lines, so this changes nothing there)
@@ -1310,6 +1321,14 @@ ADAM SMITH, FATHER OF ECONOMICS, THESE ARE THE FRUIT (LOOPS) OF YOUR LABOR.</p>
   const noHover = matchMedia('(hover: none)');
   let peekTimers = [], demoDone = false, userPeeked = false;
   function clearPeek() { slots.forEach(x => x.classList.remove('peek')); }
+  let tapX = 0, tapY = 0;
+  document.addEventListener('touchstart', e => { tapX = e.touches[0].clientX; tapY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!MOB || e.target.closest('.slot, .pop-card, .home-btn')) return;
+    const t = e.changedTouches[0];
+    if (Math.hypot(t.clientX - tapX, t.clientY - tapY) > 12) return;      // a swipe, not a tap
+    clearPeek(); peekTimers.forEach(clearTimeout); peekTimers = [];
+  }, { passive: true });
   document.addEventListener('click', e => {
     if (MOB && !e.target.closest('.slot')) { clearPeek(); peekTimers.forEach(clearTimeout); peekTimers = []; }
   });
